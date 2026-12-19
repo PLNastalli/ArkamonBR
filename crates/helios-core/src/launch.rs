@@ -1,0 +1,972 @@
+use std::io::{BufRead, BufReader};
+use std::path::{Path, PathBuf};
+use std::process::{Child, Command, Stdio};
+
+use anyhow::{Context, Result, anyhow};
+use indexmap::IndexMap;
+use regex::Regex;
+use serde_json::Value;
+
+use crate::config::{AuthAccount, GameSettings, ModConfiguration};
+use crate::distro::{HeliosDistribution, HeliosModule, HeliosServer, module_type};
+use crate::download::Asset;
+use crate::mojang::{self, VersionJson};
+use crate::util::{self, HashAlgo, mc_version_at_least};
+
+fn placeholder_re() -> &'static Regex {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    RE.get_or_init(|| Regex::new(r"\$\{+(.*)\}").unwrap())
+}
+
+fn natives_re() -> &'static Regex {
+    static RE: std::sync::OnceLock<Regex> = std::sync::OnceLock::new();
+    RE.get_or_init(|| Regex::new(r".+:natives-([^-]+)(?:-(.+))?").unwrap())
+}
+
+fn validate_module_assets(modules: &[HeliosModule], acc: &mut Vec<Asset>) {
+    for m in modules {
+        let hash = m.raw.artifact.md5.clone().filter(|h| !h.is_empty());
+        if !util::validate_local_file(&m.path, HashAlgo::MD5, hash.as_deref()) {
+            acc.push(Asset {
+                id: m.raw.id.clone(),
+                hash: hash.unwrap_or_default(),
+                algo: HashAlgo::MD5,
+                size: m.raw.artifact.size,
+                url: m.raw.artifact.url.clone(),
+                path: m.path.clone(),
+            });
+        }
+        if !m.sub_modules.is_empty() {
+            validate_module_assets(&m.sub_modules, acc);
+        }
+    }
+}
+
+/// FullRepair validate step: Mojang index + distribution index. Stages 5 total.
+pub fn validate_game_files(
+    common_dir: &Path,
+    instance_dir: &Path,
+    distro: &HeliosDistribution,
+    server_id: &str,
+    on_progress: &(dyn Fn(u32) + Sync),
+) -> Result<Vec<Asset>> {
+    let server = distro
+        .server_by_id(server_id)
+        .ok_or_else(|| anyhow!("Invalid server id {}", server_id))?;
+    let mut assets: Vec<Asset> = Vec::new();
+    let stage_cb = |stage: u32, total: u32| {
+        on_progress(((stage as f32 / total as f32) * 80.0) as u32);
+    };
+    let mojang_assets = mojang::validate_mojang(common_dir, &server.raw.minecraft_version, &stage_cb)?;
+    assets.extend(mojang_assets);
+    let mut distro_assets = Vec::new();
+    validate_module_assets(&server.modules, &mut distro_assets);
+    assets.extend(distro_assets);
+    on_progress(100);
+    let _ = instance_dir;
+    Ok(assets)
+}
+
+pub fn is_forge_gradle_3(mc_version: &str, forge_version: &str) -> bool {
+    if mc_version_at_least("1.13", mc_version) {
+        return true;
+    }
+    let Some(forge_ver) = forge_version.split('-').nth(1) else {
+        return true;
+    };
+    let max_fg2 = [14u32, 23, 5, 2847];
+    let parts: Vec<u32> = forge_ver.split('.').filter_map(|p| p.parse().ok()).collect();
+    if parts.len() < 4 {
+        return true;
+    }
+    for i in 0..4 {
+        if parts[i] > max_fg2[i] {
+            return true;
+        } else if parts[i] < max_fg2[i] {
+            return false;
+        }
+    }
+    false
+}
+
+/// Mirrors DistributionIndexProcessor.loadModLoaderVersionJson().
+pub fn load_mod_loader_version_json(
+    common_dir: &Path,
+    _distro: &HeliosDistribution,
+    server: &HeliosServer,
+) -> Result<VersionJson> {
+    let modloader = server
+        .modules
+        .iter()
+        .find(|m| module_type::is_mod_loader(&m.raw.module_type))
+        .ok_or_else(|| anyhow!("No mod loader found!"))?;
+
+    let is_fabric = modloader.raw.module_type == module_type::FABRIC;
+    let fg3 = is_fabric
+        || is_forge_gradle_3(
+            &server.raw.minecraft_version,
+            &modloader.version(),
+        );
+
+    if fg3 {
+        let manifest_mod = modloader
+            .sub_modules
+            .iter()
+            .find(|m| m.raw.module_type == module_type::VERSION_MANIFEST)
+            .ok_or_else(|| anyhow!("No mod loader version manifest module found!"))?;
+        let raw = std::fs::read_to_string(&manifest_mod.path)
+            .with_context(|| format!("read {}", manifest_mod.path.display()))?;
+        return Ok(serde_json::from_str::<VersionJson>(&raw)?);
+    }
+
+    // Legacy Forge: version.json is embedded in the modloader jar.
+    let file = std::fs::File::open(&modloader.path)
+        .with_context(|| format!("open {}", modloader.path.display()))?;
+    let mut zip = zip::ZipArchive::new(file)?;
+    let mut entry = zip.by_name("version.json")?;
+    let mut raw = String::new();
+    std::io::Read::read_to_string(&mut entry, &mut raw)?;
+    drop(entry);
+    let data: VersionJson = serde_json::from_str(&raw)?;
+    let write_path = mojang::version_json_path(common_dir, &data.id);
+    if let Some(parent) = write_path.parent() {
+        std::fs::create_dir_all(parent).ok();
+    }
+    let _ = std::fs::write(&write_path, &raw);
+    Ok(data)
+}
+
+// ---------------------------------------------------------------------------
+// ProcessBuilder port
+// ---------------------------------------------------------------------------
+
+pub fn is_mod_enabled(mod_cfg: Option<&Value>, required: &crate::distro::ReqValues) -> bool {
+    match mod_cfg {
+        Some(Value::Bool(b)) => *b,
+        Some(Value::Object(o)) => o.get("value").and_then(|v| v.as_bool()).unwrap_or(true),
+        Some(_) => true,
+        None => required.def,
+    }
+}
+
+fn resolve_mod_configuration(
+    mod_cfg: &IndexMap<String, Value>,
+    modules: &[HeliosModule],
+) -> (Vec<HeliosModule>, Vec<HeliosModule>) {
+    let mut f_mods = Vec::new();
+    let mut l_mods = Vec::new();
+    for mdl in modules {
+        let t = mdl.raw.module_type.as_str();
+        if !module_type::is_mod(t) {
+            continue;
+        }
+        let key = mdl.versionless_maven_identifier();
+        let conf = mod_cfg.get(&key);
+        let optional = !mdl.required.value;
+        let enabled = is_mod_enabled(conf, &mdl.required);
+        if !optional || enabled {
+            if mdl.has_sub_modules() {
+                let empty = IndexMap::new();
+                let child_cfg = conf
+                    .and_then(|c| c.get("mods"))
+                    .and_then(|m| m.as_object())
+                    .map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect::<IndexMap<_, _>>())
+                    .unwrap_or(empty);
+                let (cf, cl) = resolve_mod_configuration(&child_cfg, &mdl.sub_modules);
+                f_mods.extend(cf);
+                l_mods.extend(cl);
+                if t == module_type::LITE_LOADER {
+                    continue;
+                }
+            }
+            if t == module_type::FORGE_MOD || t == module_type::FABRIC_MOD {
+                f_mods.push(mdl.clone());
+            } else {
+                l_mods.push(mdl.clone());
+            }
+        }
+    }
+    (f_mods, l_mods)
+}
+
+fn extract_zip_entries(
+    zip_path: &Path,
+    dest_dir: &Path,
+    exclusions: &[String],
+    basename_only: bool,
+) -> Result<()> {
+    let file = std::fs::File::open(zip_path)
+        .with_context(|| format!("open {}", zip_path.display()))?;
+    let mut archive = zip::ZipArchive::new(file)?;
+    std::fs::create_dir_all(dest_dir)?;
+    for i in 0..archive.len() {
+        let mut entry = archive.by_index(i)?;
+        if entry.is_dir() {
+            continue;
+        }
+        let raw_name = entry.name().to_string();
+        if exclusions.iter().any(|ex| !ex.is_empty() && raw_name.contains(ex)) {
+            continue;
+        }
+        let final_name = if basename_only {
+            raw_name.rsplit('/').next().unwrap_or(&raw_name).to_string()
+        } else {
+            raw_name.clone()
+        };
+        let mut rel = PathBuf::new();
+        for comp in final_name.split(['/', '\\']) {
+            if comp.is_empty() || comp == "." || comp == ".." || comp.contains(':') {
+                continue;
+            }
+            rel.push(comp);
+        }
+        if rel.as_os_str().is_empty() {
+            continue;
+        }
+        let out = dest_dir.join(rel);
+        if let Some(p) = out.parent() {
+            std::fs::create_dir_all(p)?;
+        }
+        let mut f = std::fs::File::create(&out)?;
+        std::io::copy(&mut entry, &mut f)?;
+    }
+    Ok(())
+}
+
+fn resolve_module_libraries(mdl: &HeliosModule, libs: &mut IndexMap<String, String>) {
+    if mdl.sub_modules.is_empty() {
+        return;
+    }
+    for sm in &mdl.sub_modules {
+        if sm.raw.module_type == module_type::LIBRARY && sm.raw.classpath {
+            libs.insert(
+                sm.versionless_maven_identifier(),
+                sm.path.to_string_lossy().into_owned(),
+            );
+        }
+        resolve_module_libraries(sm, libs);
+    }
+}
+
+fn resolve_mojang_libraries(
+    vanilla: &VersionJson,
+    lib_dir: &Path,
+    temp_native: &Path,
+) -> IndexMap<String, String> {
+    let mut libs: IndexMap<String, String> = IndexMap::new();
+    std::fs::create_dir_all(temp_native).ok();
+    let arch_num = util::process_arch().replace('x', "");
+    for lib in &vanilla.libraries {
+        if !mojang::is_library_compatible(lib) {
+            continue;
+        }
+        let Some(downloads) = &lib.downloads else {
+            continue;
+        };
+        if let Some(natives) = &lib.natives {
+            // Pre-1.19 natives object.
+            let Some(classifier_tpl) = natives.get(util::mojang_os()) else {
+                continue;
+            };
+            let classifier = classifier_tpl.replace("${arch}", &arch_num);
+            let artifact = downloads
+                .classifiers
+                .as_ref()
+                .and_then(|m| m.get(&classifier));
+            let Some(artifact) = artifact else { continue };
+            let zip_path = lib_dir.join(artifact.path.replace('/', std::path::MAIN_SEPARATOR_STR));
+            let exclusions: Vec<String> = lib
+                .extract
+                .as_ref()
+                .map(|e| e.exclude.clone())
+                .unwrap_or_else(|| vec!["META-INF/".to_string()]);
+            if let Err(e) = extract_zip_entries(&zip_path, temp_native, &exclusions, false) {
+                log::error!("Error while extracting native library {}: {}", lib.name, e);
+            }
+        } else if lib.name.contains("natives-") {
+            // 1.19+ natives artifact.
+            let Some(caps) = natives_re().captures(&lib.name) else {
+                continue;
+            };
+            let arch = caps.get(2).map(|m| m.as_str()).unwrap_or("x64");
+            if arch != util::process_arch() {
+                continue;
+            }
+            let Some(artifact) = &downloads.artifact else {
+                continue;
+            };
+            let zip_path = lib_dir.join(artifact.path.replace('/', std::path::MAIN_SEPARATOR_STR));
+            let exclusions: Vec<String> = lib
+                .extract
+                .as_ref()
+                .map(|e| e.exclude.clone())
+                .unwrap_or_else(|| {
+                    vec!["META-INF/".to_string(), ".git".to_string(), ".sha1".to_string()]
+                });
+            if let Err(e) = extract_zip_entries(&zip_path, temp_native, &exclusions, true) {
+                log::error!("Error while extracting native library {}: {}", lib.name, e);
+            }
+        } else {
+            let Some(artifact) = &downloads.artifact else {
+                continue;
+            };
+            if let Some(idx) = lib.name.rfind(':') {
+                let key = &lib.name[..idx];
+                let to = lib_dir.join(artifact.path.replace('/', std::path::MAIN_SEPARATOR_STR));
+                libs.insert(key.to_string(), to.to_string_lossy().into_owned());
+            }
+        }
+    }
+    libs
+}
+
+fn resolve_server_libraries(server: &HeliosServer) -> IndexMap<String, String> {
+    let mut libs: IndexMap<String, String> = IndexMap::new();
+    for mdl in &server.modules {
+        let t = mdl.raw.module_type.as_str();
+        if t == module_type::FORGE_HOSTED || t == module_type::FABRIC || t == module_type::LIBRARY {
+            libs.insert(
+                mdl.versionless_maven_identifier(),
+                mdl.path.to_string_lossy().into_owned(),
+            );
+            if mdl.has_sub_modules() {
+                resolve_module_libraries(mdl, &mut libs);
+            }
+        }
+    }
+    libs
+}
+
+fn process_class_path_list(list: &mut [String]) {
+    for s in list.iter_mut() {
+        if let Some(idx) = s.find(".jar") {
+            if idx + 4 != s.len() {
+                s.truncate(idx + 4);
+            }
+        }
+    }
+}
+
+fn classpath_separator() -> &'static str {
+    if cfg!(windows) { ";" } else { ":" }
+}
+
+struct ClasspathCtx<'a> {
+    common_dir: &'a Path,
+    lib_dir: &'a Path,
+    server: &'a HeliosServer,
+    vanilla: &'a VersionJson,
+    temp_native: &'a Path,
+    using_fabric: bool,
+    using_litelloader: bool,
+    ll_path: Option<PathBuf>,
+    f_mods: &'a [HeliosModule],
+}
+
+fn classpath_arg(ctx: &ClasspathCtx<'_>) -> Vec<String> {
+    let mut cp: Vec<String> = Vec::new();
+    if !mc_version_at_least("1.17", &ctx.server.raw.minecraft_version) || ctx.using_fabric {
+        cp.push(
+            ctx.common_dir
+                .join("versions")
+                .join(&ctx.vanilla.id)
+                .join(format!("{}.jar", ctx.vanilla.id))
+                .to_string_lossy()
+                .into_owned(),
+        );
+    }
+    if ctx.using_litelloader {
+        if let Some(p) = &ctx.ll_path {
+            cp.push(p.to_string_lossy().into_owned());
+        }
+    }
+    let mojang_libs = resolve_mojang_libraries(ctx.vanilla, ctx.lib_dir, ctx.temp_native);
+    let mut final_libs = mojang_libs;
+    let server_libs = resolve_server_libraries(ctx.server);
+    for (k, v) in server_libs {
+        final_libs.insert(k, v);
+    }
+    // Mod-declared libraries (mirrors helios' loop over enabled mods).
+    for m in ctx.f_mods {
+        if !m.sub_modules.is_empty() && m.raw.module_type != module_type::FABRIC_MOD {
+            // helios only adds submodule libraries for top-level library modules;
+            // submodule libraries of mods are handled through mod sub-module trees.
+        }
+    }
+    for v in final_libs.values() {
+        cp.push(v.clone());
+    }
+    process_class_path_list(&mut cp);
+    cp
+}
+
+fn mc_minor_version(mod_manifest: &VersionJson) -> Option<u32> {
+    let first = mod_manifest.id.split('-').next()?;
+    first.split('.').nth(1)?.parse().ok()
+}
+
+fn requires_absolute(mod_manifest: &VersionJson) -> bool {
+    if let Some(minor) = mc_minor_version(mod_manifest) {
+        if minor <= 9 {
+            return false;
+        }
+    }
+    let Some(parts) = mod_manifest.id.split('-').nth(2) else {
+        return true;
+    };
+    let nums: Vec<i64> = parts.split('.').filter_map(|p| p.parse().ok()).collect();
+    if nums.len() < 4 {
+        return true;
+    }
+    let min = [14i64, 23, 3, 2655];
+    for i in 0..4 {
+        if nums[i] < min[i] {
+            return false;
+        } else if nums[i] > min[i] {
+            return true;
+        }
+    }
+    true
+}
+
+fn construct_json_mod_list(
+    list_type: &str,
+    mods: &[HeliosModule],
+    common_dir: &Path,
+    mod_manifest: &VersionJson,
+    write_path: &Path,
+) {
+    let prefix = if list_type == "forge" && requires_absolute(mod_manifest) {
+        "absolute:"
+    } else {
+        ""
+    };
+    let root = format!("{}{}", prefix, common_dir.join("modstore").to_string_lossy());
+    let ids: Vec<String> = if list_type == "forge" {
+        mods.iter().map(|m| m.extensionless_maven_identifier()).collect()
+    } else {
+        mods.iter().map(|m| m.maven_identifier()).collect()
+    };
+    let json = serde_json::json!({
+        "repositoryRoot": root,
+        "modRef": ids
+    });
+    if let Ok(text) = serde_json::to_string_pretty(&json) {
+        let _ = std::fs::write(write_path, text);
+    }
+}
+
+fn construct_mod_list(
+    f_mods: &[HeliosModule],
+    using_fabric: bool,
+    forge_mod_list_file: &Path,
+) -> Vec<String> {
+    let write_buffer = f_mods
+        .iter()
+        .map(|m| {
+            if using_fabric {
+                m.path.to_string_lossy().into_owned()
+            } else {
+                m.extensionless_maven_identifier()
+            }
+        })
+        .collect::<Vec<_>>()
+        .join("\n");
+    if write_buffer.is_empty() {
+        return Vec::new();
+    }
+    let _ = std::fs::write(forge_mod_list_file, &write_buffer);
+    if using_fabric {
+        vec![
+            "--fabric.addMods".to_string(),
+            format!("@{}", forge_mod_list_file.to_string_lossy()),
+        ]
+    } else {
+        vec![
+            "--fml.mavenRoots".to_string(),
+            PathBuf::from("..").join("..").join("common").join("modstore").to_string_lossy().into_owned(),
+            "--fml.modLists".to_string(),
+            forge_mod_list_file.to_string_lossy().into_owned(),
+        ]
+    }
+}
+
+fn auto_connect_args(server: &HeliosServer, game: &GameSettings) -> Vec<String> {
+    if game.auto_connect && server.raw.autoconnect {
+        if mc_version_at_least("1.20", &server.raw.minecraft_version) {
+            vec![
+                "--quickPlayMultiplayer".to_string(),
+                format!("{}:{}", server.hostname, server.port),
+            ]
+        } else {
+            vec![
+                "--server".to_string(),
+                server.hostname.clone(),
+                "--port".to_string(),
+                server.port.to_string(),
+            ]
+        }
+    } else {
+        Vec::new()
+    }
+}
+
+pub struct LaunchInputs<'a> {
+    pub common_dir: &'a Path,
+    pub instance_dir: &'a Path,
+    pub server: &'a HeliosServer,
+    pub vanilla: &'a VersionJson,
+    pub mod_manifest: &'a VersionJson,
+    pub account: &'a AuthAccount,
+    pub game: &'a GameSettings,
+    pub mod_cfg: &'a ModConfiguration,
+    pub java_exec: &'a str,
+    pub min_ram: &'a str,
+    pub max_ram: &'a str,
+    pub jvm_options: &'a [String],
+    pub launcher_version: &'a str,
+}
+
+pub struct LaunchPlan {
+    pub java_exec: String,
+    pub args: Vec<String>,
+    pub cwd: PathBuf,
+    pub game_dir: PathBuf,
+    pub temp_native_path: PathBuf,
+}
+
+pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
+    let server_id = &inp.server.raw.id;
+    let game_dir = inp.instance_dir.join(server_id);
+    std::fs::create_dir_all(&game_dir)?;
+    let temp_native = std::env::temp_dir()
+        .join(crate::paths::temp_native_folder())
+        .join(util::random_hex(16));
+    std::fs::create_dir_all(&temp_native)?;
+
+    let forge_mod_list_file = game_dir.join("forgeMods.list");
+    let fml_dir = game_dir.join("forgeModList.json");
+    let ll_dir = game_dir.join("liteloaderModList.json");
+    let lib_path = inp.common_dir.join("libraries");
+
+    let using_fabric = inp
+        .server
+        .modules
+        .iter()
+        .any(|m| m.raw.module_type == module_type::FABRIC);
+    let (f_mods, l_mods) = resolve_mod_configuration(&inp.mod_cfg.mods, &inp.server.modules);
+
+    // LiteLoader (top level only)
+    let mut using_litelloader = false;
+    let mut ll_path: Option<PathBuf> = None;
+    for ll in &inp.server.modules {
+        if ll.raw.module_type == module_type::LITE_LOADER {
+            let enabled = if !ll.required.value {
+                is_mod_enabled(inp.mod_cfg.mods.get(&ll.versionless_maven_identifier()), &ll.required)
+            } else {
+                true
+            };
+            if enabled && ll.path.exists() {
+                using_litelloader = true;
+                ll_path = Some(ll.path.clone());
+            }
+        }
+    }
+
+    let mc_113 = mc_version_at_least("1.13", &inp.server.raw.minecraft_version);
+
+    if !mc_113 {
+        construct_json_mod_list("forge", &f_mods, inp.common_dir, inp.mod_manifest, &fml_dir);
+        if using_litelloader {
+            construct_json_mod_list("liteloader", &l_mods, inp.common_dir, inp.mod_manifest, &ll_dir);
+        }
+    }
+
+    let cp_ctx = ClasspathCtx {
+        common_dir: inp.common_dir,
+        lib_dir: &lib_path,
+        server: inp.server,
+        vanilla: inp.vanilla,
+        temp_native: &temp_native,
+        using_fabric,
+        using_litelloader,
+        ll_path: ll_path.clone(),
+        f_mods: &f_mods,
+    };
+    let cp = classpath_arg(&cp_ctx);
+    let sep = classpath_separator();
+
+    let mut args: Vec<String> = Vec::new();
+    if mc_113 {
+        let mut raw_args: Vec<Value> = inp
+            .vanilla
+            .arguments
+            .as_ref()
+            .map(|a| a.jvm.clone())
+            .unwrap_or_default();
+        if let Some(mod_args) = &inp.mod_manifest.arguments {
+            for a in &mod_args.jvm {
+                if let Some(s) = a.as_str() {
+                    raw_args.push(Value::String(
+                        s.replace("${library_directory}", &lib_path.to_string_lossy())
+                            .replace("${classpath_separator}", sep)
+                            .replace("${version_name}", &inp.mod_manifest.id),
+                    ));
+                }
+            }
+        }
+        raw_args.push(Value::String(format!("-Xmx{}", inp.max_ram)));
+        raw_args.push(Value::String(format!("-Xms{}", inp.min_ram)));
+        for o in inp.jvm_options {
+            raw_args.push(Value::String(o.clone()));
+        }
+        raw_args.push(Value::String(
+            inp.mod_manifest.main_class.clone().unwrap_or_default(),
+        ));
+        if let Some(v) = &inp.vanilla.arguments {
+            raw_args.extend(v.game.clone());
+        }
+
+        let mut i: usize = 0;
+        while i < raw_args.len() {
+            match raw_args[i].clone() {
+                Value::Object(obj) => {
+                    if let Some(rules) = obj.get("rules").and_then(|r| r.as_array()).cloned() {
+                        let mut checksum = 0i32;
+                        let mut override_value: Option<Value> = None;
+                        for rule in &rules {
+                            let action = rule.get("action").and_then(|a| a.as_str()).unwrap_or("");
+                            if let Some(os) = rule.get("os") {
+                                let name = os.get("name").and_then(|n| n.as_str()).unwrap_or("");
+                                let version = os.get("version").and_then(|v| v.as_str());
+                                let version_ok = match version {
+                                    Some(re) => Regex::new(re)
+                                        .map(|r| r.is_match(&util::os_release()))
+                                        .unwrap_or(false),
+                                    None => true,
+                                };
+                                if name == util::mojang_os() && version_ok {
+                                    if action == "allow" {
+                                        checksum += 1;
+                                    }
+                                } else if action == "disallow" {
+                                    checksum += 1;
+                                }
+                            } else if let Some(features) = rule.get("features") {
+                                if features.get("has_custom_resolution").and_then(|v| v.as_bool()) == Some(true) {
+                                    if inp.game.fullscreen {
+                                        override_value = Some(Value::Array(vec![
+                                            Value::String("--fullscreen".into()),
+                                            Value::String("true".into()),
+                                        ]));
+                                    }
+                                    checksum += 1;
+                                }
+                            }
+                        }
+                        if checksum as usize == rules.len() {
+                            let value = override_value
+                                .or_else(|| obj.get("value").cloned())
+                                .unwrap_or(Value::Null);
+                            match value {
+                                Value::String(s) => {
+                                    raw_args[i] = Value::String(s);
+                                    // Reprocess the resolved value (may contain placeholders).
+                                    continue;
+                                }
+                                Value::Array(arr) => {
+                                    raw_args.splice(i..=i, arr);
+                                    continue;
+                                }
+                                _ => {
+                                    raw_args.remove(i);
+                                    continue;
+                                }
+                            }
+                        } else {
+                            raw_args.remove(i);
+                            continue;
+                        }
+                    } else {
+                        let value = obj.get("value").cloned().unwrap_or(Value::Null);
+                        match value {
+                            Value::String(s) => {
+                                raw_args[i] = Value::String(s);
+                                continue;
+                            }
+                            Value::Array(arr) => {
+                                raw_args.splice(i..=i, arr);
+                                continue;
+                            }
+                            _ => {
+                                raw_args.remove(i);
+                                continue;
+                            }
+                        }
+                    }
+                }
+                Value::String(s) => {
+                    if let Some(caps) = placeholder_re().captures(&s) {
+                        let ident = caps.get(1).map(|m| m.as_str().to_string()).unwrap_or_default();
+                        let cp_join = cp.join(sep);
+                        let replacement: Option<String> = match ident.as_str() {
+                            "auth_player_name" => Some(inp.account.display_name.trim().to_string()),
+                            "version_name" => Some(inp.server.raw.id.clone()),
+                            "game_directory" => Some(game_dir.to_string_lossy().into_owned()),
+                            "assets_root" => Some(inp.common_dir.join("assets").to_string_lossy().into_owned()),
+                            "assets_index_name" => Some(
+                                inp.vanilla
+                                    .assets
+                                    .clone()
+                                    .or_else(|| inp.vanilla.asset_index.as_ref().map(|a| a.id.clone()))
+                                    .unwrap_or_default(),
+                            ),
+                            "auth_uuid" => Some(inp.account.uuid.trim().to_string()),
+                            "auth_access_token" => Some(inp.account.access_token.clone()),
+                            "user_type" => Some(if inp.account.is_microsoft() { "msa".into() } else { "mojang".into() }),
+                            "version_type" => Some(inp.vanilla.kind.clone()),
+                            "resolution_width" => Some(inp.game.res_width.to_string()),
+                            "resolution_height" => Some(inp.game.res_height.to_string()),
+                            "natives_directory" => Some(
+                                placeholder_re()
+                                    .replace(&s, temp_native.to_string_lossy().as_ref())
+                                    .into_owned(),
+                            ),
+                            "launcher_name" => Some(
+                                placeholder_re().replace(&s, "ArkamonBR").into_owned(),
+                            ),
+                            "launcher_version" => Some(
+                                placeholder_re().replace(&s, inp.launcher_version).into_owned(),
+                            ),
+                            "classpath" => Some(cp_join.clone()),
+                            _ => None,
+                        };
+                        if let Some(r) = replacement {
+                            raw_args[i] = Value::String(r);
+                        }
+                    }
+                    i += 1;
+                }
+                _ => {
+                    i += 1;
+                }
+            }
+        }
+
+        // Auto connect
+        for a in auto_connect_args(inp.server, inp.game) {
+            raw_args.push(Value::String(a));
+        }
+        // Mod loader game arguments
+        if let Some(mod_args) = &inp.mod_manifest.arguments {
+            for a in &mod_args.game {
+                if let Some(s) = a.as_str() {
+                    raw_args.push(Value::String(s.to_string()));
+                } else if let Some(s) = a.get("value").and_then(|v| v.as_str()) {
+                    raw_args.push(Value::String(s.to_string()));
+                } else if let Some(arr) = a.get("value").and_then(|v| v.as_array()) {
+                    for item in arr {
+                        if let Some(s) = item.as_str() {
+                            raw_args.push(Value::String(s.to_string()));
+                        }
+                    }
+                }
+            }
+        }
+
+        // Append mod list args
+        let mod_args = construct_mod_list(&f_mods, using_fabric, &forge_mod_list_file);
+        for s in mod_args {
+            raw_args.push(Value::String(s));
+        }
+
+        for v in raw_args {
+            if let Value::String(s) = v {
+                args.push(s);
+            }
+        }
+    } else {
+        // 1.12 and below
+        args.push("-cp".to_string());
+        args.push(cp.join(sep));
+        args.push(format!("-Xmx{}", inp.max_ram));
+        args.push(format!("-Xms{}", inp.min_ram));
+        for o in inp.jvm_options {
+            args.push(o.clone());
+        }
+        args.push(format!("-Djava.library.path={}", temp_native.to_string_lossy()));
+        args.push(inp.mod_manifest.main_class.clone().unwrap_or_default());
+        let forge_args = resolve_forge_args_112(inp, &fml_dir, &ll_dir, using_litelloader);
+        args.extend(forge_args);
+    }
+
+    let redacted: Vec<String> = args
+        .iter()
+        .map(|a| {
+            if a == &inp.account.access_token {
+                "**********".to_string()
+            } else {
+                a.clone()
+            }
+        })
+        .collect();
+    log::info!("Launch Arguments: {:?}", redacted);
+
+    Ok(LaunchPlan {
+        java_exec: inp.java_exec.to_string(),
+        args,
+        cwd: game_dir.clone(),
+        game_dir,
+        temp_native_path: temp_native,
+    })
+}
+
+fn resolve_forge_args_112(
+    inp: &LaunchInputs<'_>,
+    fml_dir: &Path,
+    ll_dir: &Path,
+    using_litelloader: bool,
+) -> Vec<String> {
+    let mut mc_args: Vec<String> = inp
+        .mod_manifest
+        .minecraft_arguments
+        .clone()
+        .unwrap_or_default()
+        .split(' ')
+        .filter(|s| !s.is_empty())
+        .map(String::from)
+        .collect();
+    for a in mc_args.iter_mut() {
+        if let Some(caps) = placeholder_re().captures(a) {
+            let ident = caps.get(1).map(|m| m.as_str().to_string()).unwrap_or_default();
+            let val: Option<String> = match ident.as_str() {
+                "auth_player_name" => Some(inp.account.display_name.trim().to_string()),
+                "version_name" => Some(inp.server.raw.id.clone()),
+                "game_directory" => Some(inp.game_dir_string()),
+                "assets_root" => Some(inp.common_dir.join("assets").to_string_lossy().into_owned()),
+                "assets_index_name" => Some(
+                    inp.vanilla
+                        .assets
+                        .clone()
+                        .or_else(|| inp.vanilla.asset_index.as_ref().map(|a| a.id.clone()))
+                        .unwrap_or_default(),
+                ),
+                "auth_uuid" => Some(inp.account.uuid.trim().to_string()),
+                "auth_access_token" => Some(inp.account.access_token.clone()),
+                "user_type" => Some(if inp.account.is_microsoft() { "msa".into() } else { "mojang".into() }),
+                "user_properties" => Some("{}".into()),
+                "version_type" => Some(inp.vanilla.kind.clone()),
+                _ => None,
+            };
+            if let Some(v) = val {
+                *a = v;
+            }
+        }
+    }
+    // Auto connect
+    for a in auto_connect_args(inp.server, inp.game) {
+        mc_args.push(a);
+    }
+    if inp.game.fullscreen {
+        mc_args.push("--fullscreen".into());
+        mc_args.push("true".into());
+    } else {
+        mc_args.push("--width".into());
+        mc_args.push(inp.game.res_width.to_string());
+        mc_args.push("--height".into());
+        mc_args.push(inp.game.res_height.to_string());
+    }
+    mc_args.push("--modListFile".into());
+    let minor = mc_minor_version(inp.mod_manifest).unwrap_or(12);
+    if minor <= 9 {
+        mc_args.push(
+            fml_dir
+                .file_name()
+                .map(|n| n.to_string_lossy().into_owned())
+                .unwrap_or_else(|| "forgeModList.json".into()),
+        );
+    } else {
+        mc_args.push(format!("absolute:{}", fml_dir.to_string_lossy()));
+    }
+    if using_litelloader {
+        mc_args.push("--modRepo".into());
+        mc_args.push(ll_dir.to_string_lossy().into_owned());
+        mc_args.insert(0, "com.mumfrey.liteloader.launch.LiteLoaderTweaker".into());
+        mc_args.insert(0, "--tweakClass".into());
+    }
+    mc_args
+}
+
+impl<'a> LaunchInputs<'a> {
+    fn game_dir_string(&self) -> String {
+        self.instance_dir.join(&self.server.raw.id).to_string_lossy().into_owned()
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Spawning
+// ---------------------------------------------------------------------------
+
+pub fn cleanup_temp_natives() {
+    let dir = std::env::temp_dir().join(crate::paths::temp_native_folder());
+    if dir.exists() {
+        match std::fs::remove_dir_all(&dir) {
+            Ok(_) => log::info!("Cleaned natives directory."),
+            Err(e) => log::warn!("Error while cleaning natives directory: {}", e),
+        }
+    }
+}
+
+/// Spawns the JVM process. Detached mirrors child_process.spawn({detached:true}).
+pub fn spawn_game(plan: &LaunchPlan, launch_detached: bool) -> Result<Child> {
+    log::info!("Launching game: {}", plan.java_exec);
+    let mut cmd = Command::new(&plan.java_exec);
+    cmd.args(&plan.args);
+    cmd.current_dir(&plan.cwd);
+    cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        if launch_detached {
+            const DETACHED_PROCESS: u32 = 0x0000_0008;
+            const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+            cmd.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP);
+        } else {
+            // Hidden console if the selected runtime is java.exe instead of javaw.exe.
+            const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+            cmd.creation_flags(CREATE_NO_WINDOW);
+        }
+    }
+    let _ = launch_detached;
+    let mut child = cmd
+        .spawn()
+        .with_context(|| format!("Failed to launch {}", plan.java_exec))?;
+
+    // Always drain stdout/stderr like Helios does: it feeds the log console and
+    // keeps the game from blocking on a full pipe.
+    let stdout = child.stdout.take();
+    let stderr = child.stderr.take();
+    if let Some(out) = stdout {
+        std::thread::spawn(move || {
+            let reader = BufReader::new(out);
+            for line in reader.lines().map_while(Result::ok) {
+                log::info!("[Minecraft] {}", line);
+            }
+        });
+    }
+    if let Some(err) = stderr {
+        std::thread::spawn(move || {
+            let reader = BufReader::new(err);
+            for line in reader.lines().map_while(Result::ok) {
+                log::error!("[Minecraft] {}", line);
+            }
+        });
+    }
+    Ok(child)
+}
+
+pub fn cleanup_plan_temp(plan: &LaunchPlan) {
+    if plan.temp_native_path.exists() {
+        let _ = std::fs::remove_dir_all(&plan.temp_native_path);
+    }
+}

@@ -1,0 +1,32 @@
+[package]
+name = "helios-launcher"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[[bin]]
+name = "arkamonbr-launcher"
+path = "src/main.rs"
+
+[dependencies]
+helios-core = { path = "../helios-core" }
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+log.workspace = true
+chrono.workspace = true
+regex.workspace = true
+semver.workspace = true
+uuid.workspace = true
+gpui = { version = "0.3.0", default-features = false, features = ["font-kit", "windows-manifest"] }
+gpui_platform = "0.3.0"
+rfd = "0.15"
+opener = "0.8"
+html-escape.workspace = true
+reqwest.workspace = true
+http_client = { package = "gpui_http_client", version = "0.3.0" }
+futures = "0.3"
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { version = "0.59", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation"] }
+unicode-segmentation = "1"

@@ -1,0 +1,39 @@
+# Custom Language File for ArkamonBR (rebrand of Helios Launcher)
+
+[ejs.app]
+title = "ArkamonBR"
+
+[ejs.landing]
+newsExitButton = "Close"
+mediaGitHubURL = "#"
+mediaXURL = "#"
+mediaInstagramURL = "#"
+mediaYouTubeURL = "#"
+mediaDiscordURL = "#"
+
+[ejs.settings]
+sourceGithubLink = "https://github.com/dscalzi/HeliosLauncher"
+supportLink = "#"
+sourceGithub = "Based on Helios Launcher"
+support = "Support"
+offlineAccount = "Offline"
+addOfflineAccount = "+ Add Offline Account"
+
+[ejs.loginOptions]
+loginWithOffline = "Login Offline"
+
+[ejs.loginOffline]
+subheader = "OFFLINE LOGIN"
+usernamePlaceholder = "USERNAME"
+usernameError = "* Invalid Value"
+buttonText = "CONTINUE"
+disclaimer1 = "Offline mode creates a local account. Play on servers that do not require authentication."
+disclaimer2 = "{appName} is not affiliated with Mojang AB."
+
+[js.loginOffline]
+invalidUsername = "Use 3-16 characters: letters, numbers and underscore."
+
+[ejs.welcome]
+welcomeHeader = "WELCOME TO ARKAMONBR"
+welcomeDescription = "ArkamonBR is a modded Minecraft community built around adventure, custom worlds and a launcher that gets you into the game in a few clicks. Explore our servers, manage your mods, shaders and Java settings in one place, and step straight into the realm. The world we are building is yours to explore — gather your friends, pick your modpack and let the journey begin."
+welcomeDescCTA = "You are just a few clicks away from ArkamonBR."

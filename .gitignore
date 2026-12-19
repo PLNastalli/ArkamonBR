@@ -1,0 +1,8 @@
+/target
+/ArkamonBR.exe
+/site
+/ref_helios
+/ref_core
+/ref_types
+*.tmp.png
+*.tmp.jpg
