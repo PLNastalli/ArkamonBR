@@ -5,168 +5,168 @@
 <h1 align="center">ArkamonBR Launcher</h1>
 
 <p align="center">
-  <strong>Launcher nativo de Minecraft em Rust + GPUI</strong><br />
-  Rewrite completo do Helios Launcher — sem Electron, sem Node, sem navegador embutido.
+  <strong>Native Minecraft launcher built with Rust + GPUI</strong><br />
+  A complete rewrite of Helios Launcher — no Electron, no Node, no embedded browser.
 </p>
 
 <p align="center">
   <a href="https://github.com/PLNastalli/ArkamonBR/releases/latest"><img src="https://img.shields.io/github/v/release/PLNastalli/ArkamonBR?style=for-the-badge&logo=github&color=1f8c0b" alt="Release" /></a>
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="Licença MIT" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-2ea44f?style=for-the-badge" alt="MIT License" /></a>
   <img src="https://img.shields.io/badge/Rust-2024-000000?style=for-the-badge&logo=rust" alt="Rust 2024" />
   <img src="https://img.shields.io/badge/UI-GPUI%200.3-1f6feb?style=for-the-badge" alt="GPUI 0.3" />
-  <img src="https://img.shields.io/badge/Plataforma-Windows%20x64-0078D6?style=for-the-badge&logo=windows" alt="Windows x64" />
+  <img src="https://img.shields.io/badge/Platform-Windows%20x64-0078D6?style=for-the-badge&logo=windows" alt="Windows x64" />
 </p>
 
 <p align="center">
-  <a href="#-funcionalidades">Funcionalidades</a> ·
+  <a href="#-features">Features</a> ·
   <a href="#-download">Download</a> ·
-  <a href="#-compilando">Compilando</a> ·
-  <a href="#-arquitetura">Arquitetura</a> ·
-  <a href="#-como-o-launch-funciona">Launch</a> ·
-  <a href="#-distribuição">Distribuição</a>
+  <a href="#-building">Building</a> ·
+  <a href="#-architecture">Architecture</a> ·
+  <a href="#-how-launching-works">Launch</a> ·
+  <a href="#-distribution">Distribution</a>
 </p>
 
 ---
 
 ## 📸 Screenshots
 
-| Landing | Notícias |
+| Landing | News |
 | :---: | :---: |
-| ![Landing](docs/screenshots/landing.png) | ![Notícias](docs/screenshots/news.png) |
-| **Login** | **Configurações · Java** |
+| ![Landing](docs/screenshots/landing.png) | ![News](docs/screenshots/news.png) |
+| **Login** | **Settings · Java** |
 | ![Login](docs/screenshots/login-options.png) | ![Java](docs/screenshots/settings-java.png) |
-| **Primeira execução** | |
+| **First run** | |
 | ![Welcome](docs/screenshots/welcome.png) | |
 
-## ✨ Funcionalidades
+## ✨ Features
 
-### Autenticação
-- **Microsoft (OAuth 2.0)** — fluxo completo: authorize no navegador → código/redirect colado no launcher → Xbox Live → XSTS → token do Minecraft → perfil. Refresh automático de token (MS e MC) no login e na inicialização.
-- **Offline** — contas locais com UUID vanilla (`OfflinePlayer:<nome>`), sem senha; validação de nick (3–16 caracteres).
-- Múltiplas contas, troca rápida por overlay, logout individual e validação de sessão ao abrir.
+### Authentication
+- **Microsoft (OAuth 2.0)** — full flow: browser authorize → paste redirect/code → Xbox Live → XSTS → Minecraft token → profile. Automatic MS/MC token refresh on startup and on demand.
+- **Offline** — local accounts with vanilla UUIDs (`OfflinePlayer:<name>`), no password; username validation (3–16 chars).
+- Multiple accounts, quick switch overlay, per-account logout and session validation on startup.
 
-### Launch
-- **Forge** (1.12 e 1.13–1.20) e **Fabric** com mod lists (`--fml.modLists` / `--fabric.addMods`).
-- Validação de integridade + download paralelo (até 8 workers, retry, `.part` atômico) de assets, bibliotecas, client jar, configs de log e módulos da distribuição.
-- Extração de natives (pre-1.19 e 1.19+), classpath montado com override de libs do servidor sobre as do Mojang.
-- Auto-connect (`--server`/`--port` ou `--quickPlayMultiplayer` em 1.20+), resolução/fullscreen, **processo detached** opcional com saída do jogo no log (`[Minecraft]`).
+### Launching
+- **Forge** (1.12 and 1.13–1.20) and **Fabric** mod lists (`--fml.modLists` / `--fabric.addMods`).
+- Integrity validation + parallel downloader (up to 8 workers, retries, atomic `.part` files) for assets, libraries, client jar, log configs and distribution modules.
+- Native extraction (pre-1.19 and 1.19+), classpath assembly with server libraries overriding Mojang's.
+- Auto-connect (`--server`/`--port`, or `--quickPlayMultiplayer` on 1.20+), resolution/fullscreen, optional **detached process** with game output piped to the launcher log (`[Minecraft]`).
 
-### Mods e Shaders
-- Required / Optional mods com submods recursivos, toggles e persistência em `modConfigurations`.
-- Drop-in mods (`jar`/`zip`/`litemod`, com `.disabled`) e shaderpacks (`optionsshaders.txt`).
+### Mods & Shaders
+- Required / Optional mods with recursive sub-modules, toggles and persistence in `modConfigurations`.
+- Drop-in mods (`jar`/`zip`/`litemod`, `.disabled` support) and shaderpacks (`optionsshaders.txt`).
 
 ### Java
-- Descoberta automática (registry, PATH, `JAVA_HOME`, Program Files, runtimes do launcher/Minecraft).
-- Validação via `java -XshowSettings:properties -version` (versão, vendor, 64-bit), seleção por range semver (`>=17.x`, `>=21.x`, `8.x`, …).
-- Instalação automática de **Temurin/Corretto** (JRE/JDK) com verificação de hash.
-- Sliders de RAM, executável customizável, argumentos JVM extras. Heap inicial `512M` com crescimento sob demanda até `-Xmx` (configs antigas são normalizadas).
+- Automatic discovery (Windows registry, PATH, `JAVA_HOME`, Program Files, launcher/Minecraft runtimes).
+- Validation through `java -XshowSettings:properties -version` (version, vendor, 64-bit), semver range matching (`>=17.x`, `>=21.x`, `8.x`, …).
+- Automatic **Temurin/Corretto** installation with hash verification.
+- RAM sliders, custom executable, extra JVM arguments. Initial heap of `512M` growing up to `-Xmx` on demand (older configs are normalized on load).
 
 ### Interface (GPUI)
-- Recriação fiel das telas do Helios: frame bar próprio (arrastar, duplo clique maximiza/restaura, minimizar, fechar), welcome, login, landing com avatar/skin, rail social, news (RSS, navegação e botão fechar), overlay de servidores/contas/diálogos, configurações (Account, Minecraft, Mods, Java, Launcher, About, Updates).
-- Status de jogadores via Server List Ping, checagem de updates no GitHub Releases.
-- Janela sem bordas nativa, F11 fullscreen, layout responsivo com tamanho mínimo 980×552.
+- Faithful recreation of Helios' screens: custom frame bar (drag, double-click maximize/restore, minimize, close), welcome, login, landing with avatar/skin, social rail, news panel (RSS, pagination, close button), overlays for server/account selection and dialogs, settings (Account, Minecraft, Mods, Java, Launcher, About, Updates).
+- Server player count via Server List Ping and update checks against GitHub Releases.
+- Native borderless window, F11 fullscreen, responsive layout with 980×552 minimum size.
 
-### Distribuição
-- 100% compatível com **`distribution.json`** do ecossistema Helios (servers, modules `Library`/`ForgeHosted`/`Forge`/`Fabric`/`Mods`/`VersionManifest`/`File`, `javaOptions`, `rss`, Discord).
-- **Um único `.exe` autocontido**: fontes, imagens, ícones e traduções embutidos no binário (~26 MB). Sem console, sem instalador.
+### Distribution
+- Fully compatible with the Helios **`distribution.json`** format (servers, modules `Library`/`ForgeHosted`/`Forge`/`Fabric`/`Mods`/`VersionManifest`/`File`, `javaOptions`, `rss`, Discord).
+- **Single self-contained `.exe`**: fonts, images, icons and translations are embedded into the binary (~26 MB). No console window, no installer.
 
 ## 📥 Download
 
-Baixe o executável mais recente em **[Releases](https://github.com/PLNastalli/ArkamonBR/releases/latest)** (`ArkamonBR.exe`) e execute.
+Grab the latest executable from **[Releases](https://github.com/PLNastalli/ArkamonBR/releases/latest)** (`ArkamonBR.exe`) and run it.
 
 - Windows 10/11 x64.
-- Não requer instalação; criar atalho onde preferir.
-- Dados: `%APPDATA%\ArkamonBR` (`config.json`, `distribution.json`, `launcher.log`).
-- Arquivos de jogo (padrão): `%APPDATA%\ArkamonBR\data` (`common/`, `instances/`, `runtime/`).
-- Instalações antigas do Helios Launcher são migradas automaticamente na primeira execução.
+- No installation required; create a shortcut wherever you like.
+- Data: `%APPDATA%\ArkamonBR` (`config.json`, `distribution.json`, `launcher.log`).
+- Game files (default): `%APPDATA%\ArkamonBR\data` (`common/`, `instances/`, `runtime/`).
+- Existing Helios Launcher installs are migrated automatically on first start.
 
-> O executável não é assinado; o SmartScreen pode pedir confirmação em "Mais informações → Executar assim mesmo".
+> The executable is not code-signed; Windows SmartScreen may ask for confirmation under "More info → Run anyway".
 
-## 🔨 Compilando
+## 🔨 Building
 
-Requisitos: [Rust stable (toolchain MSVC)](https://rustup.rs), Visual Studio Build Tools (C++), Windows SDK.
+Requirements: [Rust stable (MSVC toolchain)](https://rustup.rs), Visual Studio Build Tools (C++), Windows SDK.
 
 ```powershell
-# clonar
+# clone
 git clone https://github.com/PLNastalli/ArkamonBR.git
 cd ArkamonBR
 
-# rodar em desenvolvimento (com console de logs)
+# run in development (console logs enabled)
 cargo run -p helios-launcher
 
-# build de release -> target\release\arkamonbr-launcher.exe
+# release build -> target\release\arkamonbr-launcher.exe
 cargo build -p helios-launcher --release
 
-# testes do core
+# core tests
 cargo test -p helios-core
 ```
 
-O `build.rs` do crate da UI varre `assets/` em tempo de compilação e embute tudo via `include_bytes!`; para distribuir, basta o `.exe` gerado.
+The UI crate's `build.rs` scans `assets/` at compile time and embeds everything with `include_bytes!`; the generated `.exe` is all you need to distribute.
 
-## 🧱 Arquitetura
+## 🧱 Architecture
 
 ```
 ArkamonBR/
 ├─ crates/
-│  ├─ helios-core/          # motor do launcher, sem dependência de UI
-│  │  ├─ config.rs          # config.json compatível com Helios + migração
-│  │  ├─ distro.rs          # distribution.json, módulos, Maven, Java efetivo
-│  │  ├─ auth.rs            # Microsoft OAuth/Xbox/XSTS/MC + contas offline
-│  │  ├─ mojang.rs          # version manifest, assets, bibliotecas, status
-│  │  ├─ download.rs        # validação por hash + downloader paralelo
-│  │  ├─ java.rs            # descoberta/validação/instalação de JVMs
-│  │  ├─ mods.rs            # configs de mods, drop-ins, shaderpacks
-│  │  ├─ launch.rs          # ProcessBuilder (args JVM/jogo, classpath, natives)
-│  │  ├─ news.rs            # parser RSS
+│  ├─ helios-core/          # launcher engine, no UI dependencies
+│  │  ├─ config.rs          # Helios-compatible config.json + migration
+│  │  ├─ distro.rs          # distribution.json, modules, Maven, effective Java
+│  │  ├─ auth.rs            # Microsoft OAuth/Xbox/XSTS/MC + offline accounts
+│  │  ├─ mojang.rs          # version manifest, assets, libraries, status
+│  │  ├─ download.rs        # hash validation + parallel downloader
+│  │  ├─ java.rs            # JVM discovery/validation/installation
+│  │  ├─ mods.rs            # mod configs, drop-ins, shaderpacks
+│  │  ├─ launch.rs          # ProcessBuilder (JVM/game args, classpath, natives)
+│  │  ├─ news.rs            # RSS parser
 │  │  └─ server_status.rs   # Server List Ping
-│  └─ helios-launcher/      # app GPUI
-│     ├─ app.rs             # estado, layout raiz, tema, tasks
+│  └─ helios-launcher/      # GPUI app
+│     ├─ app.rs             # state, root layout, theme, tasks
 │     ├─ views.rs           # welcome, login, landing, news, loading
-│     ├─ settings.rs        # abas de configurações
-│     ├─ overlay.rs         # diálogos, seleção de servidor/conta, login MS
-│     ├─ input.rs           # TextInput com IME/seleção/clipboard
-│     ├─ rich.rs            # renderizador HTML/Markdown → texto rico
-│     ├─ winops.rs          # drag/maximize nativo no Windows (fix GPUI 0.3)
-│     ├─ net.rs             # HttpClient do GPUI via reqwest
-│     └─ assets.rs          # AssetSource com assets embutidos
-├─ assets/                  # fontes, imagens, ícones, traduções (embutidos no exe)
+│     ├─ settings.rs        # settings tabs
+│     ├─ overlay.rs         # dialogs, server/account select, MS login
+│     ├─ input.rs           # TextInput with IME/selection/clipboard
+│     ├─ rich.rs            # HTML/Markdown → rich text renderer
+│     ├─ winops.rs          # native drag/maximize on Windows (GPUI 0.3 fixes)
+│     ├─ net.rs             # GPUI HttpClient backed by reqwest
+│     └─ assets.rs          # AssetSource with embedded assets
+├─ assets/                  # fonts, images, icons, translations (embedded in exe)
 └─ docs/screenshots/
 ```
 
-| Camada | Responsabilidade |
+| Layer | Responsibility |
 | --- | --- |
-| `helios-core` | Regras do launcher, rede, arquivos, Java, launch. Testável sem GUI (`cargo test -p helios-core`). |
-| `helios-launcher` | Apenas apresentação e orquestração de tarefas assíncronas; toda operação bloqueante roda no executor de background do GPUI. |
+| `helios-core` | Launcher rules, networking, files, Java, launching. Testable without a display (`cargo test -p helios-core`). |
+| `helios-launcher` | Presentation and async task orchestration only; every blocking operation runs on GPUI's background executor. |
 
-## 🚀 Como o launch funciona
+## 🚀 How launching works
 
 ```
 PLAY
- └─ valida JVM selecionada (ou faz system scan / instala Java)
-     └─ refresh do distribution.json (fallback para cache local)
-         └─ FullRepair: valida Mojang (4 estágios) + módulos da distro (MD5)
-             └─ baixa somente o que falta (paralelo, com hash)
-                 └─ carrega version.json e o manifesto do mod loader
-                     └─ ProcessBuilder: classpath + natives + argumentos
-                         └─ spawn (detached ou attached) + log [Minecraft]
+ └─ validates selected JVM (or runs system scan / installs Java)
+     └─ refreshes distribution.json (falls back to local cache)
+         └─ FullRepair: validates Mojang index (4 stages) + distro modules (MD5)
+             └─ downloads only what's missing (parallel, hash checked)
+                 └─ loads version.json and the mod loader manifest
+                     └─ ProcessBuilder: classpath + natives + arguments
+                         └─ spawns (detached or attached) + pipes [Minecraft] logs
 ```
 
-## 📦 Distribuição
+## 📦 Distribution
 
-O launcher consome um `distribution.json` no formato Helios. Exemplo mínimo:
+The launcher consumes a `distribution.json` in the Helios format. Minimal example:
 
 ```json
 {
   "version": "1.0.0",
-  "rss": "https://exemplo.com/rss.xml",
+  "rss": "https://example.com/rss.xml",
   "servers": [
     {
-      "id": "meu-servidor",
-      "name": "Meu Servidor",
-      "description": "Servidor principal",
-      "icon": "https://exemplo.com/icon.png",
+      "id": "my-server",
+      "name": "My Server",
+      "description": "Main server",
+      "icon": "https://example.com/icon.png",
       "version": "1.0.0",
-      "address": "play.exemplo.com:25565",
+      "address": "play.example.com:25565",
       "minecraftVersion": "1.19.4",
       "mainServer": true,
       "autoconnect": true,
@@ -184,40 +184,40 @@ O launcher consome um `distribution.json` no formato Helios. Exemplo mínimo:
 }
 ```
 
-URL padrão (constante `REMOTE_DISTRO_URL` em `helios-core/src/distro.rs`), cache local em `%APPDATA%\ArkamonBR\distribution.json`; para desenvolvimento existe o modo `distribution_dev.json`.
+Default URL (`REMOTE_DISTRO_URL` in `helios-core/src/distro.rs`), cached locally at `%APPDATA%\ArkamonBR\distribution.json`; for development there is `distribution_dev.json`.
 
-Tipos de módulo suportados: `Library`, `ForgeHosted`, `Forge`, `Fabric`, `LiteLoader`, `ForgeMod`, `FabricMod`, `LiteMod`, `File`, `VersionManifest`.
+Supported module types: `Library`, `ForgeHosted`, `Forge`, `Fabric`, `LiteLoader`, `ForgeMod`, `FabricMod`, `LiteMod`, `File`, `VersionManifest`.
 
-## 🎨 Tema e personalização
+## 🎨 Theme & customization
 
-- Textos/branding: `assets/lang/_custom.toml` (sobrescreve `en_US.toml` em tempo de compilação).
-- Cores/fontes: `crates/helios-launcher/src/theme.rs`.
-- Ícones da landing: URLs em `[ejs.landing]` do `_custom.toml`.
-- Backgrounds: `assets/images/backgrounds/0..7.jpg` (um é sorteado a cada execução).
+- Strings/branding: `assets/lang/_custom.toml` (overrides `en_US.toml` at compile time).
+- Colors/fonts: `crates/helios-launcher/src/theme.rs`.
+- Landing icons: URLs under `[ejs.landing]` in `_custom.toml`.
+- Backgrounds: `assets/images/backgrounds/0..7.jpg` (one is picked at random each run).
 
 ## 🗺️ Roadmap
 
-- [x] Login Microsoft + Offline
-- [x] Launch Forge 1.12–1.20 e Fabric
-- [x] Auto-instalação de Java (Temurin/Corretto)
-- [x] Drop-in mods e shaderpacks
-- [x] Assets embutidos e build GUI sem console
-- [ ] Assinatura de código do executável
-- [ ] Suporte a Linux/macOS (depende do backend GPUI)
-- [ ] Editor de instâncias múltiplas
-- [ ] Discord Rich Presence nativo
+- [x] Microsoft + Offline login
+- [x] Forge 1.12–1.20 and Fabric launching
+- [x] Automatic Java provisioning (Temurin/Corretto)
+- [x] Drop-in mods and shaderpacks
+- [x] Embedded assets and console-less GUI build
+- [ ] Executable code signing
+- [ ] Linux/macOS support (depends on the GPUI backend)
+- [ ] Multiple instance editor
+- [ ] Native Discord Rich Presence
 
-## 🤝 Contribuindo
+## 🤝 Contributing
 
-1. Abra uma issue descrevendo o bug/feature.
-2. Fork → branch (`feat/minha-feature`) → commits claros.
-3. `cargo test -p helios-core` e `cargo build -p helios-launcher --release` devem passar.
-4. Pull request com print/descrição do antes e depois.
+1. Open an issue describing the bug/feature.
+2. Fork → branch (`feat/my-feature`) → clear commits.
+3. `cargo test -p helios-core` and `cargo build -p helios-launcher --release` must pass.
+4. Pull request with before/after screenshots or descriptions.
 
-## 🙏 Créditos e Licença
+## 🙏 Credits & License
 
-- Código sob licença **MIT** — veja [LICENSE](LICENSE).
-- Baseado no **[Helios Launcher](https://github.com/dscalzi/HeliosLauncher)** de Daniel Scalzi; o formato de distribuição, strings de localização e assets originais pertencem aos seus autores.
-- UI construída com **[GPUI](https://gpui.rs)** (Zed Industries).
+- Source code under the **MIT** license — see [LICENSE](LICENSE).
+- Based on **[Helios Launcher](https://github.com/dscalzi/HeliosLauncher)** by Daniel Scalzi; the distribution format, localization strings and original art assets belong to their respective authors.
+- UI built with **[GPUI](https://gpui.rs)** (Zed Industries).
 
-<p align="center"><sub>Feito com Rust, café e zero Electron.</sub></p>
+<p align="center"><sub>Built with Rust, coffee and zero Electron.</sub></p>
