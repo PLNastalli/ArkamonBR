@@ -39,6 +39,7 @@ pub enum SettingsTab {
     Mods,
     Java,
     Launcher,
+    Instances,
     About,
     Updates,
 }
@@ -58,6 +59,7 @@ pub enum OverlayCmd {
     ConfirmLogout { uuid: String, is_last: bool },
     OpenUrl(String),
     MsCancel,
+    DeleteInstance { server_id: String },
 }
 
 #[derive(Clone)]
@@ -172,6 +174,9 @@ pub struct SettingsUi {
     pub update: UpdateStatus,
     pub releases: Vec<GithubRelease>,
     pub release_notes_loaded: bool,
+    pub instances: Vec<helios_core::instances::InstanceInfo>,
+    pub instances_loading: bool,
+    pub instances_loaded: bool,
 }
 
 pub struct LauncherApp {
@@ -360,6 +365,9 @@ impl LauncherApp {
                 update: UpdateStatus::Idle,
                 releases: Vec::new(),
                 release_notes_loaded: false,
+                instances: Vec::new(),
+                instances_loading: false,
+                instances_loaded: false,
             },
             log_buf,
             _subs: subs,

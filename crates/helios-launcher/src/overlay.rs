@@ -70,6 +70,9 @@ impl LauncherApp {
             OverlayCmd::MsCancel => {
                 self.cancel_ms_login(cx);
             }
+            OverlayCmd::DeleteInstance { server_id } => {
+                self.delete_instance(server_id, cx);
+            }
         }
         cx.notify();
     }

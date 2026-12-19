@@ -1,7 +1,9 @@
 pub mod auth;
 pub mod config;
+pub mod discord;
 pub mod distro;
 pub mod download;
+pub mod instances;
 pub mod java;
 pub mod lang;
 pub mod launch;

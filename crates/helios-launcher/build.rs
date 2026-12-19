@@ -37,4 +37,15 @@ fn main() {
     code.push_str("];\n");
     let out = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("embedded_assets.rs");
     std::fs::write(out, code).unwrap();
+
+    // Embed the application icon as group icon resource #1 in the Windows exe.
+    #[cfg(windows)]
+    {
+        let ico = assets_root.join("images").join("ArkamonLogo.ico");
+        println!("cargo:rerun-if-changed={}", ico.display());
+        let rc_path = PathBuf::from(std::env::var("OUT_DIR").unwrap()).join("arkamonbr_icon.rc");
+        let ico_str = ico.to_string_lossy().replace('\\', "\\\\");
+        std::fs::write(&rc_path, format!("1 ICON \"{}\"\n", ico_str)).unwrap();
+        embed_resource::compile(&rc_path, embed_resource::NONE);
+    }
 }

@@ -6,6 +6,8 @@ use std::time::Duration;
 use gpui::{AppContext, Context};
 use helios_core::auth::{self, AuthEntry, DevicePoll};
 use helios_core::config::{JavaConfig, gb_to_ram_label};
+use helios_core::discord::{self, DiscordConfig};
+use helios_core::distro::{HeliosDistribution, HeliosServer};
 use helios_core::download::{download_assets, download_file, Asset};
 use helios_core::java;
 use helios_core::lang;
@@ -747,6 +749,11 @@ impl LauncherApp {
         let instance = self.config.instance_directory();
         let sid = server.raw.id.clone();
         let mc = server.raw.minecraft_version.clone();
+        let acc_name = config_snapshot
+            .selected_account_obj()
+            .map(|a| a.display_name.clone())
+            .unwrap_or_default();
+        let presence_cfg = build_discord_config(&distro, &server, &acc_name);
         let this = cx.entity();
         cx.spawn(async move |_weak, cx| {
             let res = cx
@@ -805,6 +812,18 @@ impl LauncherApp {
                             Ok(mut child) => {
                                 log::info!("Game process started (pid {})", child.id());
                                 app.set_launch_detail(&lang::js("landing.dlAsync.doneEnjoyServer", &[]));
+                                // Native Discord Rich Presence: the sender stays alive
+                                // while the game runs; dropping it clears the activity.
+                                let presence_tx = presence_cfg.map(discord::spawn_presence);
+                                // Watch the game on a plain thread so exit detection works
+                                // for detached processes too, cleaning temp natives and
+                                // clearing Rich Presence as soon as the game closes.
+                                let plan_for_watch = plan.clone();
+                                std::thread::spawn(move || {
+                                    let _ = child.wait();
+                                    drop(presence_tx);
+                                    launch::cleanup_plan_temp(&plan_for_watch);
+                                });
                                 let this2 = cx.entity();
                                 cx.spawn(async move |_weak, cx| {
                                     cx.background_executor().timer(Duration::from_secs(5)).await;
@@ -812,15 +831,6 @@ impl LauncherApp {
                                         app.launch_idle();
                                         cx.notify();
                                     });
-                                    if !detached {
-                                        let _ = cx
-                                            .background_executor()
-                                            .spawn(async move {
-                                                let _ = child.wait();
-                                                launch::cleanup_plan_temp(&plan);
-                                            })
-                                            .await;
-                                    }
                                 })
                                 .detach();
                             }
@@ -841,4 +851,42 @@ impl LauncherApp {
         })
         .detach();
     }
+}
+fn clean_discord_field(s: &str) -> String {
+    let t = s.trim();
+    if t.starts_with('<') {
+        String::new()
+    } else {
+        t.to_string()
+    }
+}
+
+/// Builds the Rich Presence payload from the distribution's discord block and
+/// the selected server's discord metadata. Placeholder values from the sample
+/// distribution ("<FILL IN ...>") are treated as absent.
+fn build_discord_config(distro: &HeliosDistribution, server: &HeliosServer, account_name: &str) -> Option<DiscordConfig> {
+    let d = distro.raw.discord.as_ref()?;
+    let client_id = clean_discord_field(&d.client_id);
+    if client_id.is_empty() {
+        return None;
+    }
+    let sd = server.raw.discord.as_ref();
+    let large_image_key = sd
+        .map(|s| clean_discord_field(&s.large_image_key))
+        .filter(|s| !s.is_empty())
+        .or_else(|| sd.map(|s| clean_discord_field(&s.short_id)).filter(|s| !s.is_empty()))
+        .unwrap_or_default();
+    let large_image_text = sd
+        .map(|s| clean_discord_field(&s.large_image_text))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| server.raw.name.clone());
+    Some(DiscordConfig {
+        client_id,
+        small_image_key: clean_discord_field(&d.small_image_key),
+        small_image_text: clean_discord_field(&d.small_image_text),
+        large_image_key,
+        large_image_text,
+        state: account_name.to_string(),
+        initial_details: format!("Playing {}", server.raw.name),
+    })
 }

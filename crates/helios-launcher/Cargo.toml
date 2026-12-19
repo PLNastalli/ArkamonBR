@@ -19,7 +19,7 @@ regex.workspace = true
 semver.workspace = true
 uuid.workspace = true
 gpui = { version = "0.3.0", default-features = false, features = ["font-kit", "windows-manifest"] }
-gpui_platform = "0.3.0"
+gpui_platform = { version = "0.3.0", features = ["x11", "wayland"] }
 rfd = "0.15"
 opener = "0.8"
 html-escape.workspace = true
@@ -30,3 +30,6 @@ futures = "0.3"
 [target.'cfg(windows)'.dependencies]
 windows-sys = { version = "0.59", features = ["Win32_UI_WindowsAndMessaging", "Win32_UI_Input_KeyboardAndMouse", "Win32_Foundation"] }
 unicode-segmentation = "1"
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3"

@@ -527,6 +527,7 @@ pub struct LaunchInputs<'a> {
     pub launcher_version: &'a str,
 }
 
+#[derive(Clone)]
 pub struct LaunchPlan {
     pub java_exec: String,
     pub args: Vec<String>,

@@ -234,11 +234,10 @@ impl LauncherApp {
                             .items_center()
                             .justify_center()
                             .child(
-                                img("assets/images/SealCircle.png")
-                                    .size(px(140.))
-                                    .rounded(px(50.))
-                                    .border_2()
-                                    .border_color(c(0xcad7e1)),
+                                img("assets/images/ArkamonLogo.png")
+                                    .size(px(128.))
+                                    .rounded(px(16.))
+                                    .shadow_lg(),
                             ),
                     ),
             )
@@ -283,12 +282,9 @@ impl LauncherApp {
                     .items_center()
                     .justify_center()
                     .child(
-                        img("assets/images/SealCircle.png")
-                            .size(px(125.))
-                            .rounded(px(50.))
-                            .border_2()
-                            .border_color(c(0xcad7e1))
-                            .bg(rgba(0x01020180))
+                        img("assets/images/ArkamonLogo.png")
+                            .size(px(148.))
+                            .rounded(px(18.))
                             .shadow_lg()
                             .mb(px(28.)),
                     )
@@ -588,12 +584,9 @@ impl LauncherApp {
                     .items_center()
                     .justify_center()
                     .child(
-                        img("assets/images/SealCircle.png")
-                            .size(px(125.))
-                            .rounded(px(50.))
-                            .border_2()
-                            .border_color(c(0xcad7e1))
-                            .bg(rgba(0x01020180))
+                        img("assets/images/ArkamonLogo.png")
+                            .size(px(148.))
+                            .rounded(px(18.))
                             .shadow_lg()
                             .mb(px(20.)),
                     )
@@ -887,14 +880,11 @@ impl LauncherApp {
             .items_center()
             .justify_center()
             .child(
-                img("assets/images/SealCircle.png")
-                    .size(px(125.))
-                    .rounded(px(50.))
-                    .border_2()
-                    .border_color(c(0xcad7e1))
-                    .bg(rgba(0x01020180))
-                    .shadow_lg()
-                    .mb(px(20.)),
+                img("assets/images/ArkamonLogo.png")
+                    .size(px(148.))
+                            .rounded(px(18.))
+                            .shadow_lg()
+                            .mb(px(20.)),
             )
             .child(
                 div()
@@ -1029,11 +1019,11 @@ impl LauncherApp {
             .w(px(70.))
             .h(px(70.))
             .mt(px(50.))
-            .rounded(px(50.))
+            .rounded(px(12.))
             .child(
-                img("assets/images/SealCircle.png")
+                img("assets/images/ArkamonLogo.png")
                     .size(px(70.))
-                    .rounded(px(50.))
+                    .rounded(px(12.))
                     .border_2()
                     .border_color(gpui::white()),
             );

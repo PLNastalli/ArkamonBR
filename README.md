@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/images/SealCircle.png" width="128" alt="ArkamonBR" />
+  <img src="assets/images/ArkamonLogo.png" width="160" alt="ArkamonBR" />
 </p>
 
 <h1 align="center">ArkamonBR Launcher</h1>
@@ -35,8 +35,8 @@
 | ![Landing](docs/screenshots/landing.png) | ![News](docs/screenshots/news.png) |
 | **Login** | **Settings · Java** |
 | ![Login](docs/screenshots/login-options.png) | ![Java](docs/screenshots/settings-java.png) |
-| **First run** | |
-| ![Welcome](docs/screenshots/welcome.png) | |
+| **First run** | **Instances** |
+| ![Welcome](docs/screenshots/welcome.png) | ![Instances](docs/screenshots/instances.png) |
 
 ## ✨ Features
 
@@ -44,6 +44,7 @@
 - **Microsoft (OAuth 2.0)** — full flow: browser authorize → paste redirect/code → Xbox Live → XSTS → Minecraft token → profile. Automatic MS/MC token refresh on startup and on demand.
 - **Offline** — local accounts with vanilla UUIDs (`OfflinePlayer:<name>`), no password; username validation (3–16 chars).
 - Multiple accounts, quick switch overlay, per-account logout and session validation on startup.
+- **Discord Rich Presence** — native IPC client (no SDK): shows the server, account, large/small artwork while the game is running and clears automatically when it exits.
 
 ### Launching
 - **Forge** (1.12 and 1.13–1.20) and **Fabric** mod lists (`--fml.modLists` / `--fabric.addMods`).
@@ -64,6 +65,7 @@
 ### Interface (GPUI)
 - Faithful recreation of Helios' screens: custom frame bar (drag, double-click maximize/restore, minimize, close), welcome, login, landing with avatar/skin, social rail, news panel (RSS, pagination, close button), overlays for server/account selection and dialogs, settings (Account, Minecraft, Mods, Java, Launcher, About, Updates).
 - Server player count via Server List Ping and update checks against GitHub Releases.
+- **Instances tab** in Settings: per-server disk usage, world/mod/screenshot counts, open folder and delete data (with confirmation).
 - Native borderless window, F11 fullscreen, responsive layout with 980×552 minimum size.
 
 ### Distribution
@@ -103,6 +105,20 @@ cargo test -p helios-core
 
 The UI crate's `build.rs` scans `assets/` at compile time and embeds everything with `include_bytes!`; the generated `.exe` is all you need to distribute.
 
+### Code signing
+
+```powershell
+# self-signed certificate (CN=ArkamonBR, created in CurrentUser\My on first run)
+powershell -ExecutionPolicy Bypass -File scripts\sign.ps1
+
+# release build with a real certificate (PFX)
+$env:SIGN_PFX = 'C:\certs\arkamonbr.pfx'
+$env:SIGN_PFX_PASSWORD = 'secret'
+powershell -ExecutionPolicy Bypass -File scripts\sign.ps1 -Path ArkamonBR.exe
+```
+
+Signing uses `signtool.exe` from the Windows SDK (SHA-256 + DigiCert RFC 3161 timestamp). A self-signed certificate produces a cryptographically valid Authenticode signature, but Windows SmartScreen will only trust binaries signed with a publicly trusted (OV/EV) certificate.
+
 ## 🧱 Architecture
 
 ```
@@ -118,6 +134,8 @@ ArkamonBR/
 │  │  ├─ mods.rs            # mod configs, drop-ins, shaderpacks
 │  │  ├─ launch.rs          # ProcessBuilder (JVM/game args, classpath, natives)
 │  │  ├─ news.rs            # RSS parser
+│  │  ├─ discord.rs         # native Discord IPC Rich Presence client
+│  │  ├─ instances.rs       # per-server instance stats + cleanup
 │  │  └─ server_status.rs   # Server List Ping
 │  └─ helios-launcher/      # GPUI app
 │     ├─ app.rs             # state, root layout, theme, tasks
@@ -130,6 +148,7 @@ ArkamonBR/
 │     ├─ net.rs             # GPUI HttpClient backed by reqwest
 │     └─ assets.rs          # AssetSource with embedded assets
 ├─ assets/                  # fonts, images, icons, translations (embedded in exe)
+├─ scripts/sign.ps1         # Authenticode code signing (signtool)
 └─ docs/screenshots/
 ```
 
@@ -202,10 +221,10 @@ Supported module types: `Library`, `ForgeHosted`, `Forge`, `Fabric`, `LiteLoader
 - [x] Automatic Java provisioning (Temurin/Corretto)
 - [x] Drop-in mods and shaderpacks
 - [x] Embedded assets and console-less GUI build
-- [ ] Executable code signing
-- [ ] Linux/macOS support (depends on the GPUI backend)
-- [ ] Multiple instance editor
-- [ ] Native Discord Rich Presence
+- [x] Native Discord Rich Presence (built-in IPC client over the local pipe, no Discord SDK)
+- [x] Instance manager (Settings → Instances: disk usage, worlds/mods/screenshots, open folder, delete data)
+- [x] Code signing pipeline (`scripts/sign.ps1`: Authenticode SHA-256 via signtool — self-signed or PFX certificate)
+- [ ] Linux/macOS builds — Windows-only code is cfg-gated and the GPUI platform layer exposes X11/Wayland and macOS, but no Linux/macOS build has been validated yet
 
 ## 🤝 Contributing
 

@@ -53,6 +53,9 @@ impl LauncherApp {
         self.refresh_mods_tab(cx);
         self.populate_java_details(cx);
         self.refresh_mods_tab(cx);
+        if tab == SettingsTab::Instances {
+            self.refresh_instances(cx);
+        }
         cx.notify();
     }
 
@@ -124,6 +127,7 @@ impl LauncherApp {
             (SettingsTab::Mods, lang::ejs("settings.navMods", &[])),
             (SettingsTab::Java, lang::ejs("settings.navJava", &[])),
             (SettingsTab::Launcher, lang::ejs("settings.navLauncher", &[])),
+            (SettingsTab::Instances, lang::ejs("settings.navInstances", &[])),
             (SettingsTab::About, lang::ejs("settings.navAbout", &[])),
             (SettingsTab::Updates, lang::ejs("settings.navUpdates", &[])),
         ];
@@ -139,7 +143,7 @@ impl LauncherApp {
         nav_col = nav_col.child(
             div()
                 .absolute()
-                .top(px(305.))
+                .top(px(315.))
                 .left_0()
                 .flex()
                 .flex_col()
@@ -194,6 +198,7 @@ impl LauncherApp {
             SettingsTab::Mods => self.render_tab_mods(cx),
             SettingsTab::Java => self.render_tab_java(cx),
             SettingsTab::Launcher => self.render_tab_launcher(cx),
+            SettingsTab::Instances => self.render_tab_instances(cx),
             SettingsTab::About => self.render_tab_about(cx),
             SettingsTab::Updates => self.render_tab_updates(cx),
         };
@@ -1842,6 +1847,319 @@ impl LauncherApp {
     }
 
     // -----------------------------------------------------------------
+    // Instances tab
+    // -----------------------------------------------------------------
+
+    pub fn refresh_instances(&mut self, cx: &mut Context<Self>) {
+        let Some(distro) = self.distro.clone() else {
+            self.settings.instances.clear();
+            self.settings.instances_loading = false;
+            self.settings.instances_loaded = true;
+            cx.notify();
+            return;
+        };
+        self.settings.instances_loading = true;
+        cx.notify();
+        let instance_dir = self.config.instance_directory();
+        let servers: Vec<(String, String)> = distro
+            .servers
+            .iter()
+            .map(|s| (s.raw.id.clone(), s.raw.name.clone()))
+            .collect();
+        let this = cx.entity();
+        cx.spawn(async move |_weak, cx| {
+            let list = cx
+                .background_executor()
+                .spawn(async move {
+                    servers
+                        .iter()
+                        .map(|(id, name)| {
+                            helios_core::instances::inspect_instance(&instance_dir, id, name)
+                        })
+                        .collect::<Vec<_>>()
+                })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                app.settings.instances = list;
+                app.settings.instances_loading = false;
+                app.settings.instances_loaded = true;
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    pub fn delete_instance(&mut self, server_id: String, cx: &mut Context<Self>) {
+        self.overlay = None;
+        let instance_dir = self.config.instance_directory();
+        let sid = server_id.clone();
+        let this = cx.entity();
+        cx.spawn(async move |_weak, cx| {
+            let res = cx
+                .background_executor()
+                .spawn(async move {
+                    helios_core::instances::delete_instance(&instance_dir, &sid)
+                })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                match res {
+                    Ok(_) => log::info!("Deleted instance data for {}", server_id),
+                    Err(e) => {
+                        log::error!("Failed to delete instance data for {}: {}", server_id, e);
+                        let title = lang::ejs("settings.instancesDeleteTitle", &[]);
+                        let desc = lang::ejs("settings.instancesDeleteError", &[("error", &e.to_string())]);
+                        let ok = lang::ejs("settings.instancesOk", &[]);
+                        app.show_alert(title, desc, ok, OverlayCmd::Close, None);
+                    }
+                }
+                app.refresh_instances(cx);
+                cx.notify();
+            });
+        })
+        .detach();
+    }
+
+    fn fmt_bytes(bytes: u64) -> String {
+        const KB: f64 = 1024.0;
+        let b = bytes as f64;
+        if b >= KB * KB * KB {
+            format!("{:.2} GB", b / (KB * KB * KB))
+        } else if b >= KB * KB {
+            format!("{:.1} MB", b / (KB * KB))
+        } else if b >= KB {
+            format!("{:.0} KB", b / KB)
+        } else {
+            format!("{} B", bytes)
+        }
+    }
+
+    fn render_tab_instances(&mut self, cx: &mut Context<Self>) -> AnyElement {
+        let this = cx.entity();
+        let this_refresh = this.clone();
+        let loading = self.settings.instances_loading;
+        let selected_id = self.config.selected_server.clone().unwrap_or_default();
+        let items = self.settings.instances.clone();
+
+        let header = div()
+            .flex()
+            .items_start()
+            .justify_between()
+            .w_full()
+            .mb(px(20.))
+            .child(
+                div()
+                    .flex()
+                    .flex_col()
+                    .child(
+                        div()
+                            .font_family(FONT_MEDIUM)
+                            .text_size(px(20.))
+                            .child(lang::ejs("settings.instancesTabHeaderText", &[])),
+                    )
+                    .child(
+                        div()
+                            .text_size(px(12.))
+                            .child(lang::ejs("settings.instancesTabHeaderDesc", &[])),
+                    ),
+            )
+            .child(
+                div()
+                    .id("instances-refresh")
+                    .px(px(12.))
+                    .h(px(28.))
+                    .mt(px(2.))
+                    .flex()
+                    .items_center()
+                    .justify_center()
+                    .bg(a(0x7e7e7e, 0.57))
+                    .rounded(px(3.))
+                    .text_size(px(12.))
+                    .cursor_pointer()
+                    .hover(|s| s.opacity(0.85))
+                    .on_click(move |_, _, cx| {
+                        this_refresh.update(cx, |app, cx| app.refresh_instances(cx));
+                    })
+                    .child(lang::ejs("settings.instancesRefresh", &[])),
+            );
+
+        let mut col = div()
+            .flex()
+            .flex_col()
+            .w(relative(0.75))
+            .child(header);
+
+        if items.is_empty() {
+            let msg = if loading {
+                lang::ejs("settings.instancesLoading", &[])
+            } else {
+                lang::ejs("settings.instancesEmpty", &[])
+            };
+            col = col.child(
+                div()
+                    .text_size(px(12.))
+                    .text_color(c(0x9a9a9a))
+                    .child(msg),
+            );
+        }
+
+        for info in items {
+            let is_selected = info.server_id == selected_id && info.exists;
+            let this_del = this.clone();
+            let sid = info.server_id.clone();
+            let sname = info.server_name.clone();
+            let path = info.path.clone();
+            let exists = info.exists;
+            let stats = lang::ejs(
+                "settings.instancesStats",
+                &[
+                    ("size", &Self::fmt_bytes(info.size_bytes)),
+                    ("worlds", &info.worlds.to_string()),
+                    ("mods", &info.mods.to_string()),
+                    ("screenshots", &info.screenshots.to_string()),
+                ],
+            );
+
+            let card = div()
+                .id(SharedString::from(format!("inst-{}", info.server_id)))
+                .flex()
+                .flex_col()
+                .w_full()
+                .mb(px(10.))
+                .p(px(14.))
+                .bg(rgba(0x00000040))
+                .border_1()
+                .border_color(if is_selected { a(0xffffff, 0.55) } else { a(0x7e7e7e, 0.57) })
+                .rounded(px(3.))
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .justify_between()
+                        .child(
+                            div()
+                                .flex()
+                                .items_center()
+                                .child(
+                                    div()
+                                        .font_family(FONT_MEDIUM)
+                                        .text_size(px(14.))
+                                        .child(info.server_name.clone()),
+                                )
+                                .when(is_selected, |d| {
+                                    d.child(
+                                        div()
+                                            .ml(px(8.))
+                                            .px(px(6.))
+                                            .py(px(1.))
+                                            .rounded(px(2.))
+                                            .bg(a(0x7e7e7e, 0.45))
+                                            .text_size(px(9.))
+                                            .text_color(c(0xd3d3d3))
+                                            .child(lang::ejs("settings.instancesSelected", &[])),
+                                    )
+                                }),
+                        )
+                        .child(
+                            div()
+                                .text_size(px(10.))
+                                .text_color(c(0x9a9a9a))
+                                .child(info.server_id.clone()),
+                        ),
+                )
+                .child(
+                    div()
+                        .mt(px(4.))
+                        .text_size(px(11.))
+                        .text_color(c(0xc1c1c1))
+                        .overflow_hidden()
+                        .whitespace_nowrap()
+                        .child(info.path.clone()),
+                )
+                .child(
+                    div()
+                        .mt(px(6.))
+                        .text_size(px(11.))
+                        .text_color(if exists { c(0xd3d3d3) } else { c(0x9a9a9a) })
+                        .child(if exists {
+                            stats
+                        } else {
+                            lang::ejs("settings.instancesNotInstalled", &[])
+                        }),
+                )
+                .child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .mt(px(10.))
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("inst-open-{}", info.server_id)))
+                                .h(px(26.))
+                                .px(px(12.))
+                                .mr(px(8.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .border_1()
+                                .border_color(a(0x7e7e7e, 0.57))
+                                .rounded(px(3.))
+                                .text_size(px(11.))
+                                .when(exists, |d| {
+                                    d.cursor_pointer()
+                                        .hover(|s| s.opacity(0.8))
+                                        .on_click(move |_, _, _| {
+                                            let _ = opener::open(&path);
+                                        })
+                                })
+                                .when(!exists, |d| d.text_color(wa(0.5)))
+                                .child(lang::ejs("settings.instancesOpenFolder", &[])),
+                        )
+                        .child(
+                            div()
+                                .id(SharedString::from(format!("inst-del-{}", info.server_id)))
+                                .h(px(26.))
+                                .px(px(12.))
+                                .flex()
+                                .items_center()
+                                .justify_center()
+                                .border_1()
+                                .border_color(a(0x7e7e7e, 0.57))
+                                .rounded(px(3.))
+                                .text_size(px(11.))
+                                .when(exists, |d| {
+                                    d.cursor_pointer()
+                                        .hover(|s| s.opacity(0.8))
+                                        .on_click(move |_, _, cx| {
+                                            let sid = sid.clone();
+                                            let sname = sname.clone();
+                                            this_del.update(cx, |app, cx| {
+                                                let title = lang::ejs("settings.instancesDeleteTitle", &[]);
+                                                let desc = lang::ejs(
+                                                    "settings.instancesDeleteConfirm",
+                                                    &[("server", &sname)],
+                                                );
+                                                let ack = lang::ejs("settings.instancesDeleteAck", &[]);
+                                                let cancel = lang::ejs("settings.instancesDeleteCancel", &[]);
+                                                app.show_alert(
+                                                    title,
+                                                    desc,
+                                                    ack,
+                                                    OverlayCmd::DeleteInstance { server_id: sid },
+                                                    Some((cancel, OverlayCmd::Close)),
+                                                );
+                                                cx.notify();
+                                            });
+                                        })
+                                })
+                                .when(!exists, |d| d.text_color(wa(0.5)))
+                                .child(lang::ejs("settings.instancesDelete", &[])),
+                        ),
+                );
+            col = col.child(card);
+        }
+        col.into_any_element()
+    }
+    // -----------------------------------------------------------------
     // About tab
     // -----------------------------------------------------------------
 
@@ -1967,7 +2285,7 @@ impl LauncherApp {
                                     .pb(px(5.))
                                     .border_b_1()
                                     .border_color(a(0x7e7e7e, 0.57))
-                                    .child(img("assets/images/SealCircle.png").size(px(40.)).p(px(5.)))
+                                    .child(img("assets/images/ArkamonLogo.png").size(px(44.)).p(px(3.)))
                                     .child(div().pl(px(10.)).text_size(px(23.)).child(app_name.clone())),
                             )
                             .child(
