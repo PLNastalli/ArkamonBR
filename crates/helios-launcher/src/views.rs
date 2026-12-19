@@ -1016,16 +1016,13 @@ impl LauncherApp {
         let mut seal = div()
             .id("seal")
             .relative()
-            .w(px(70.))
-            .h(px(70.))
-            .mt(px(50.))
-            .rounded(px(12.))
+            .w(px(80.))
+            .h(px(80.))
+            .mt(px(45.))
             .child(
                 img("assets/images/ArkamonLogo.png")
-                    .size(px(70.))
-                    .rounded(px(12.))
-                    .border_2()
-                    .border_color(gpui::white()),
+                    .size(px(80.))
+                    .shadow_lg(),
             );
         if update_available {
             let this_seal = this.clone();
