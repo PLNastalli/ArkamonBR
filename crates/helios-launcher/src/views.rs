@@ -1481,6 +1481,55 @@ impl LauncherApp {
                 );
                 content.into_any_element()
             }
+            LaunchState::Running { .. } => {
+                let sel_label = match &server {
+                    Some(s) => format!("• {}", s.raw.name),
+                    None => format!("• {}", lang::js("landing.selectedServer.loading", &[])),
+                };
+                let mut content = div().flex().items_center().child(
+                    div()
+                        .id("launch-running")
+                        .flex()
+                        .items_center()
+                        .child(
+                            svg()
+                                .data(include_bytes!("../../../assets/svg/spinner_arc.svg").as_slice())
+                                .size(px(16.))
+                                .text_color(gpui::white())
+                                .with_animation(
+                                    "run-spin",
+                                    Animation::new(std::time::Duration::from_secs(1)).repeat(),
+                                    |svg, delta| {
+                                        svg.with_transformation(Transformation::rotate(
+                                            gpui::percentage(delta),
+                                        ))
+                                    },
+                                ),
+                        )
+                        .child(
+                            div()
+                                .ml(px(10.))
+                                .text_size(px(20.))
+                                .font_weight(FontWeight::BOLD)
+                                .child(lang::ejs("landing.runningLabel", &[])),
+                        ),
+                );
+                content = content.child(
+                    div()
+                        .h(px(25.))
+                        .w(px(2.))
+                        .bg(rgba(0x6b6969b3))
+                        .ml(px(20.))
+                        .mr(px(20.)),
+                );
+                content = content.child(
+                    div()
+                        .text_size(px(9.))
+                        .font_weight(FontWeight::BOLD)
+                        .child(sel_label),
+                );
+                content.into_any_element()
+            }
             LaunchState::Busy { percent, detail } => {
                 let label = lang::js("landing.selectedServer.noSelection", &[]);
                 let _ = label;

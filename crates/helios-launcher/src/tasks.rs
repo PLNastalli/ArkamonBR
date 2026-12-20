@@ -427,6 +427,10 @@ impl LauncherApp {
     // -----------------------------------------------------------------
 
     pub fn begin_launch(&mut self, cx: &mut Context<Self>) {
+        if matches!(self.launch, LaunchState::Running { .. } | LaunchState::Busy { .. }) {
+            log::info!("Ignoring launch request: the game is already running or launching.");
+            return;
+        }
         let Some(server) = self.current_server() else {
             return;
         };
@@ -882,27 +886,59 @@ impl LauncherApp {
                         let detached = app.config.settings.game.launch_detached;
                         match launch::spawn_game(&plan, detached) {
                             Ok(mut child) => {
-                                log::info!("Game process started (pid {})", child.id());
+                                let pid = child.id();
+                                log::info!("Game process started (pid {})", pid);
                                 app.set_launch_detail(&lang::js("landing.dlAsync.doneEnjoyServer", &[]));
                                 // Native Discord Rich Presence: the sender stays alive
                                 // while the game runs; dropping it clears the activity.
                                 let presence_tx = presence_cfg.map(discord::spawn_presence);
+                                // The pid file lets a reopened launcher restore the RUNNING
+                                // state and refuse to launch a second game instance.
+                                let pid_file = plan.cwd.join("arkamonbr-game.pid");
+                                let _ = std::fs::write(&pid_file, pid.to_string());
+                                let alive = std::sync::Arc::new(std::sync::atomic::AtomicBool::new(true));
+                                let alive_w = alive.clone();
+                                let (exit_tx, exit_rx) = std::sync::mpsc::channel::<()>();
                                 // Watch the game on a plain thread so exit detection works
-                                // for detached processes too, cleaning temp natives and
-                                // clearing Rich Presence as soon as the game closes.
+                                // for detached processes too, cleaning temp natives, the pid
+                                // file and Rich Presence as soon as the game closes.
                                 let plan_for_watch = plan.clone();
+                                let pid_file_w = pid_file.clone();
                                 std::thread::spawn(move || {
                                     let _ = child.wait();
+                                    alive_w.store(false, std::sync::atomic::Ordering::SeqCst);
                                     drop(presence_tx);
+                                    let _ = std::fs::remove_file(&pid_file_w);
                                     launch::cleanup_plan_temp(&plan_for_watch);
+                                    let _ = exit_tx.send(());
                                 });
                                 let this2 = cx.entity();
                                 cx.spawn(async move |_weak, cx| {
+                                    // Show "Done. Enjoy the server!" for 5 s, then switch to
+                                    // RUNNING (kept until the game process exits).
                                     cx.background_executor().timer(Duration::from_secs(5)).await;
+                                    let still_alive = alive.load(std::sync::atomic::Ordering::SeqCst);
                                     let _ = this2.update(cx, |app, cx| {
-                                        app.launch_idle();
+                                        if still_alive {
+                                            app.launch = LaunchState::Running { pid };
+                                        } else {
+                                            app.launch_idle();
+                                        }
                                         cx.notify();
                                     });
+                                    if still_alive {
+                                        cx.background_executor()
+                                            .spawn(async move {
+                                                let _ = exit_rx.recv();
+                                            })
+                                            .await;
+                                        let _ = this2.update(cx, |app, cx| {
+                                            if matches!(app.launch, LaunchState::Running { .. }) {
+                                                app.launch_idle();
+                                            }
+                                            cx.notify();
+                                        });
+                                    }
                                 })
                                 .detach();
                             }

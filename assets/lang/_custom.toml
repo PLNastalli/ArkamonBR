@@ -5,6 +5,7 @@ title = "ArkamonBR"
 
 [ejs.landing]
 newsExitButton = "Close"
+runningLabel = "RUNNING"
 mediaGitHubURL = "#"
 mediaXURL = "#"
 mediaInstagramURL = "#"

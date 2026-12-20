@@ -149,6 +149,8 @@ pub fn apply_update(new_exe: &Path) -> bool {
     if let Some(dir) = exe.parent() {
         cmd.current_dir(dir);
     }
+    // Let the restarted process take the single-instance lock while this one exits.
+    crate::winops::release_single_instance();
     match cmd.spawn() {
         Ok(_) => {
             log::info!("Auto-update: restarted {}", exe.display());
@@ -158,6 +160,7 @@ pub fn apply_update(new_exe: &Path) -> bool {
             log::warn!("Auto-update: failed to spawn new exe: {}", e);
             let _ = std::fs::remove_file(&exe);
             let _ = std::fs::rename(&old, &exe);
+            crate::winops::acquire_single_instance();
             false
         }
     }

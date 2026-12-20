@@ -38,6 +38,11 @@ fn main() {
         "Starting ArkamonBR Launcher {} (Rust / GPUI native)",
         helios_core::util::LAUNCHER_VERSION
     );
+    // Single instance: a second launch focuses the existing window and exits.
+    if !winops::acquire_single_instance() {
+        log::info!("Another ArkamonBR instance is already running; focused the existing window.");
+        return;
+    }
     updater::cleanup_old_exe();
 
     application()

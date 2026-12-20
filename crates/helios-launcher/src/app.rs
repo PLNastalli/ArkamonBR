@@ -103,6 +103,8 @@ pub enum NewsState {
 pub enum LaunchState {
     Idle,
     Busy { percent: u32, detail: String },
+    /// Game process is running (launched by this or an earlier launcher session).
+    Running { pid: u32 },
 }
 
 #[derive(Clone)]
@@ -539,6 +541,7 @@ impl LauncherApp {
         self.init_news(cx);
         self.check_for_updates(false, cx);
         self.auto_update(cx);
+        self.resume_running_game(cx);
 
         if !self.first_launch && is_logged_in {
             self.validate_selected_account(cx);
@@ -708,6 +711,47 @@ impl LauncherApp {
             self.save_config();
         }
         cx.notify();
+    }
+
+    /// When the launcher is reopened while the game launched earlier is still
+    /// running (detached), restore the RUNNING state from the pid file and
+    /// watch the process until it exits.
+    pub fn resume_running_game(&mut self, cx: &mut Context<Self>) {
+        let data_dir = self.config.data_directory();
+        let Some(server) = self.current_server() else {
+            return;
+        };
+        let pid_file = paths::instance_dir(&data_dir)
+            .join(&server.raw.id)
+            .join("arkamonbr-game.pid");
+        let Ok(txt) = std::fs::read_to_string(&pid_file) else {
+            return;
+        };
+        let Ok(pid) = txt.trim().parse::<u32>() else {
+            let _ = std::fs::remove_file(&pid_file);
+            return;
+        };
+        if !crate::winops::process_alive(pid) {
+            let _ = std::fs::remove_file(&pid_file);
+            return;
+        }
+        log::info!("Game is already running (pid {}); resuming RUNNING state.", pid);
+        self.launch = LaunchState::Running { pid };
+        let this = cx.entity();
+        cx.spawn(async move |_weak, cx| loop {
+            cx.background_executor().timer(Duration::from_secs(2)).await;
+            if !crate::winops::process_alive(pid) {
+                let _ = std::fs::remove_file(&pid_file);
+                let _ = this.update(cx, |app, cx| {
+                    if matches!(app.launch, LaunchState::Running { .. }) {
+                        app.launch_idle();
+                        cx.notify();
+                    }
+                });
+                break;
+            }
+        })
+        .detach();
     }
 
     /// Self-update: when a newer GitHub release is published, downloads its
