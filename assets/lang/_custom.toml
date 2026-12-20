@@ -62,3 +62,7 @@ loopbackMessage = "Sign in with your Microsoft account in the browser window tha
 [js.auth.microsoft.error]
 loopbackTimeoutTitle = "Microsoft login timed out"
 loopbackTimeoutDesc = "The browser sign-in was not completed in time. Try again."
+
+[js.settings.updates]
+downloadButton = "Update Now"
+downloadingButton = "Downloading update..."

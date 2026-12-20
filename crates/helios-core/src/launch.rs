@@ -537,13 +537,37 @@ pub struct LaunchInputs<'a> {
 pub struct LaunchPlan {
     pub java_exec: String,
     pub args: Vec<String>,
+    /// Index of the main class inside `args`: everything before it is the JVM
+    /// argument prefix (used by `preflight_jvm`).
+    pub jvm_args_end: usize,
     pub cwd: PathBuf,
     pub game_dir: PathBuf,
     pub temp_native_path: PathBuf,
 }
 
+/// Caps -Xmx to a safe fraction of physical RAM so machines with less memory
+/// than the pack author's can still initialize the JVM.
+fn clamp_max_ram(label: &str) -> String {
+    let total_gb = crate::config::total_memory_gb();
+    if total_gb <= 0.0 {
+        return label.to_string();
+    }
+    let want = crate::config::ram_to_gb(label);
+    let cap = (((total_gb * 0.6) * 2.0).floor() / 2.0).max(1.0);
+    if want > cap {
+        log::warn!(
+            "Requested max RAM {} exceeds safe limit for {:.0} GB of RAM; using {:.1}G.",
+            label, total_gb, cap
+        );
+        crate::config::gb_to_ram_label(cap)
+    } else {
+        label.to_string()
+    }
+}
+
 pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
     let server_id = &inp.server.raw.id;
+    let max_ram = clamp_max_ram(inp.max_ram);
     let game_dir = inp.instance_dir.join(server_id);
     std::fs::create_dir_all(&game_dir)?;
     let temp_native = std::env::temp_dir()
@@ -627,7 +651,7 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
                 }
             }
         }
-        raw_args.push(Value::String(format!("-Xmx{}", inp.max_ram)));
+        raw_args.push(Value::String(format!("-Xmx{}", max_ram)));
         raw_args.push(Value::String(format!("-Xms{}", inp.min_ram)));
         for o in inp.jvm_options {
             raw_args.push(Value::String(o.clone()));
@@ -803,7 +827,7 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         // 1.12 and below
         args.push("-cp".to_string());
         args.push(cp.join(sep));
-        args.push(format!("-Xmx{}", inp.max_ram));
+        args.push(format!("-Xmx{}", max_ram));
         args.push(format!("-Xms{}", inp.min_ram));
         for o in inp.jvm_options {
             args.push(o.clone());
@@ -826,13 +850,80 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         .collect();
     log::info!("Launch Arguments: {:?}", redacted);
 
+    let main_class = inp.mod_manifest.main_class.clone().unwrap_or_default();
+    let jvm_args_end = if main_class.is_empty() {
+        args.len()
+    } else {
+        args.iter().position(|a| a == &main_class).unwrap_or(args.len())
+    };
     Ok(LaunchPlan {
         java_exec: inp.java_exec.to_string(),
         args,
+        jvm_args_end,
         cwd: game_dir.clone(),
         game_dir,
         temp_native_path: temp_native,
     })
+}
+
+/// Removes inherited environment variables that can break or alter the JVM
+/// (leftovers from other launchers/tools: _JAVA_OPTIONS, JAVA_TOOL_OPTIONS...).
+fn scrub_java_env(cmd: &mut Command) {
+    cmd.env_remove("_JAVA_OPTIONS");
+    cmd.env_remove("JAVA_TOOL_OPTIONS");
+    cmd.env_remove("JDK_JAVA_OPTIONS");
+    cmd.env_remove("JAVA_OPTIONS");
+}
+
+/// Runs the JVM with the planned VM arguments and `-version` (console
+/// `java.exe`, no window) to catch initialization failures - bad environment
+/// options, heap larger than available memory, unknown flags - before the
+/// game starts, turning javaw's cryptic dialog into a readable error.
+pub fn preflight_jvm(plan: &LaunchPlan) -> std::result::Result<(), String> {
+    if plan.jvm_args_end == 0 || plan.jvm_args_end > plan.args.len() {
+        return Ok(());
+    }
+    let java_exe = {
+        let p = Path::new(&plan.java_exec);
+        let sibling = p.with_file_name("java.exe");
+        if cfg!(windows) && sibling.is_file() {
+            sibling.to_path_buf()
+        } else {
+            p.to_path_buf()
+        }
+    };
+    let mut cmd = Command::new(&java_exe);
+    cmd.args(&plan.args[..plan.jvm_args_end]);
+    cmd.arg("-version");
+    cmd.current_dir(&plan.cwd);
+    cmd.stdin(Stdio::null())
+        .stdout(Stdio::null())
+        .stderr(Stdio::piped());
+    scrub_java_env(&mut cmd);
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(CREATE_NO_WINDOW);
+    }
+    match cmd.output() {
+        Ok(out) if out.status.success() => Ok(()),
+        Ok(out) => {
+            let err = String::from_utf8_lossy(&out.stderr).replace('\r', "");
+            let msg: Vec<&str> = err
+                .lines()
+                .map(|l| l.trim())
+                .filter(|l| !l.is_empty())
+                .take(3)
+                .collect();
+            if msg.is_empty() {
+                Err(format!("JVM exited with {}", out.status))
+            } else {
+                Err(msg.join(" | "))
+            }
+        }
+        Err(e) => Err(format!("could not start {}: {}", java_exe.display(), e)),
+    }
 }
 
 fn resolve_forge_args_112(
@@ -937,6 +1028,7 @@ pub fn spawn_game(plan: &LaunchPlan, launch_detached: bool) -> Result<Child> {
     let mut cmd = Command::new(&plan.java_exec);
     cmd.args(&plan.args);
     cmd.current_dir(&plan.cwd);
+    scrub_java_env(&mut cmd);
     cmd.stdin(Stdio::null()).stdout(Stdio::piped()).stderr(Stdio::piped());
     #[cfg(windows)]
     {

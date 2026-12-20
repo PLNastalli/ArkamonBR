@@ -868,6 +868,7 @@ impl LauncherApp {
                         launcher_version: LAUNCHER_VERSION,
                     };
                     let plan = launch::build_launch_plan(&inputs).map_err(|e| e.to_string())?;
+                    launch::preflight_jvm(&plan).map_err(|m| format!("JVM_ERR:{}", m))?;
                     Ok::<LaunchPlan, String>(plan)
                 })
                 .await;
@@ -875,9 +876,17 @@ impl LauncherApp {
                 match res {
                     Err(e) => {
                         log::error!("Error during launch preparation: {}", e);
+                        let desc = if let Some(m) = e.strip_prefix("JVM_ERR:") {
+                            format!(
+                                "The Java Virtual Machine could not start:<br><br>{}",
+                                html_escape::encode_text(m)
+                            )
+                        } else {
+                            lang::js("landing.dlAsync.checkConsoleForDetails", &[])
+                        };
                         app.show_launch_failure(
                             lang::js("landing.dlAsync.errorDuringLaunchTitle", &[]),
-                            lang::js("landing.dlAsync.checkConsoleForDetails", &[]),
+                            desc,
                         );
                     }
                     Ok(plan) => {

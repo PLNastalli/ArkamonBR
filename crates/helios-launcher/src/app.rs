@@ -111,6 +111,7 @@ pub enum LaunchState {
 pub enum UpdateStatus {
     Idle,
     Checking,
+    Updating { version: String },
     UpToDate { version: String, release: Option<GithubRelease> },
     Available { release: GithubRelease, prerelease: bool },
     Error(String),
@@ -754,10 +755,54 @@ impl LauncherApp {
         .detach();
     }
 
+    /// Manual "Update Now" from the Updates tab: downloads the latest release
+    /// in the background, swaps the exe and restarts (no browser/GitHub visit).
+    pub fn apply_update_now(&mut self, cx: &mut Context<Self>) {
+        if matches!(self.launch, LaunchState::Busy { .. }) {
+            return;
+        }
+        let version_hint = match &self.settings.update {
+            UpdateStatus::Available { release, .. } => {
+                release.tag.trim().trim_start_matches('v').to_string()
+            }
+            _ => String::new(),
+        };
+        self.settings.update = UpdateStatus::Updating { version: version_hint };
+        cx.notify();
+        let this = cx.entity();
+        cx.spawn(async move |_weak, cx| {
+            let found = cx
+                .background_executor()
+                .spawn(async move { crate::updater::check_download_latest() })
+                .await;
+            let Some((version, path)) = found else {
+                let _ = this.update(cx, |app, cx| {
+                    log::warn!("Update Now: no update available or download failed.");
+                    app.settings.update = UpdateStatus::Error("download failed".to_string());
+                    cx.notify();
+                });
+                return;
+            };
+            this.update(cx, |app, cx| {
+                app.save_config();
+                log::info!("Update Now: applying v{}, restarting...", version);
+                if crate::updater::apply_update(&path) {
+                    cx.quit();
+                } else {
+                    app.settings.update = UpdateStatus::Error("could not apply update".to_string());
+                    cx.notify();
+                }
+            });
+        })
+        .detach();
+    }
+
     /// Self-update: when a newer GitHub release is published, downloads its
     /// ArkamonBR.exe and restarts into it automatically (waits while idle).
     pub fn auto_update(&mut self, cx: &mut Context<Self>) {
-        if cfg!(debug_assertions) {
+        if cfg!(debug_assertions)
+            || std::env::var("ARK_DISABLE_AUTOUPDATE").ok().as_deref() == Some("1")
+        {
             return;
         }
         let this = cx.entity();

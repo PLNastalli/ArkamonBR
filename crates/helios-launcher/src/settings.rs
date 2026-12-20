@@ -2419,6 +2419,11 @@ impl LauncherApp {
                 lang::js("settings.updates.checkingForUpdatesButton", &[]),
                 None,
             ),
+            UpdateStatus::Updating { .. } => (
+                lang::js("settings.updates.downloadingButton", &[]),
+                lang::js("settings.updates.downloadingButton", &[]),
+                None,
+            ),
             UpdateStatus::Available { release, prerelease } => (
                 if *prerelease {
                     lang::js("settings.updates.newPreReleaseTitle", &[])
@@ -2426,7 +2431,7 @@ impl LauncherApp {
                     lang::js("settings.updates.newReleaseTitle", &[])
                 },
                 lang::js("settings.updates.downloadButton", &[]),
-                Some(OverlayCmd::OpenUrl(release.html_url.clone())),
+                None,
             ),
             UpdateStatus::UpToDate { .. } => (
                 lang::js("settings.updates.latestVersionTitle", &[]),
@@ -2445,47 +2450,38 @@ impl LauncherApp {
             ),
         };
         let release = self.release_for_about().cloned();
-        let notes_url = release.as_ref().map(|r| r.html_url.clone());
-        let url2 = notes_url.clone().unwrap_or_default();
-        let version = LAUNCHER_VERSION.to_string();
+        let available = matches!(self.settings.update, UpdateStatus::Available { .. });
+        let updating = matches!(self.settings.update, UpdateStatus::Updating { .. });
+        // When an update is available show the new version (not the running one).
+        let version = match &self.settings.update {
+            UpdateStatus::Available { release, .. } => {
+                release.tag.trim().trim_start_matches('v').to_string()
+            }
+            UpdateStatus::Updating { version } => version.clone(),
+            _ => LAUNCHER_VERSION.to_string(),
+        };
         let this_btn = this.clone();
-        let cmd = action_cmd.clone();
-        let check_cmd = OverlayCmd::OpenUrl(release.as_ref().map(|r| r.html_url.clone()).unwrap_or_default());
-
         let mut action = div().pt(px(10.)).text_size(px(14.)).font_weight(FontWeight::BOLD);
-        if let Some(url_cmd) = cmd.clone() {
+        {
+            let clickable = available || (!updating && action_cmd.is_none());
             let this_c = this_btn.clone();
-            action = action.child(
-                div()
-                    .id("update-action")
-                    .pl(px(10.))
-                    .flex()
-                    .flex_col()
-                    .cursor_pointer()
-                    .hover(|s| s.opacity(0.8))
-                    .on_click(move |_, window, cx| {
-                        let c2 = url_cmd.clone();
-                        this_c.update(cx, |app, cx| {
-                            app.handle_overlay_cmd(c2.clone(), window, cx);
-                        });
-                    })
-                    .child(action_label.clone()),
-            );
-        } else {
-            let checking = matches!(self.settings.update, UpdateStatus::Checking);
-            action = action.child(
-                div()
-                    .id("update-check")
-                    .pl(px(10.))
-                    .flex()
-                    .flex_col()
-                    .when(!checking, |d| {
-                        d.cursor_pointer().hover(|s| s.opacity(0.8)).on_click(move |_, _, cx| {
-                            this_btn.update(cx, |app, cx| app.check_for_updates(true, cx));
-                        })
-                    })
-                    .child(action_label.clone()),
-            );
+            let mut btn = div()
+                .id("update-action")
+                .pl(px(10.))
+                .flex()
+                .flex_col()
+                .child(action_label.clone());
+            if clickable {
+                btn = btn.cursor_pointer().hover(|s| s.opacity(0.8)).on_click(move |_, _, cx| {
+                    if available {
+                        // Download + swap + restart automatically (no GitHub visit).
+                        this_c.update(cx, |app, cx| app.apply_update_now(cx));
+                    } else {
+                        this_c.update(cx, |app, cx| app.check_for_updates(true, cx));
+                    }
+                });
+            }
+            action = action.child(btn);
         }
 
         let mut col = div()
@@ -2572,13 +2568,22 @@ impl LauncherApp {
                             .child(action),
                     ),
             );
+        let whats_new_title = release
+            .as_ref()
+            .map(|r| {
+                if !r.name.trim().is_empty() {
+                    r.name.clone()
+                } else {
+                    format!("Release {}", r.tag)
+                }
+            })
+            .unwrap_or_else(|| lang::ejs("settings.updateReleaseNotes", &[]));
         col = col.child(self.render_changelog(
             release.as_ref(),
             &lang::ejs("settings.whatsNew", &[]),
-            &lang::ejs("settings.updateReleaseNotes", &[]),
+            &whats_new_title,
             None,
         ));
-        let _ = (check_cmd, url2);
         col.into_any_element()
     }
 }
