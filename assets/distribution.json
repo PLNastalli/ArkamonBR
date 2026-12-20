@@ -631,7 +631,7 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:debugify:26.4.0.0@jar",
+          "id": "generated.fabricmod:debugify:26.4.1.0@jar",
           "name": "Debugify",
           "type": "FabricMod",
           "classpath": true,
@@ -640,9 +640,9 @@
             "def": true
           },
           "artifact": {
-            "size": 348709,
-            "MD5": "efc89f811feea07d4c5970e498da760a",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/debugify-26.4.0.0.jar",
+            "size": 344537,
+            "MD5": "2f2a6e7068109b971f8ef504061441d3",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/debugify-26.4.1.0.jar",
             "path": null
           },
           "subModules": []
@@ -1486,8 +1486,8 @@
           "classpath": false,
           "required": null,
           "artifact": {
-            "size": 68,
-            "MD5": "f930be27909d9b777d6c36f75ee8b7eb",
+            "size": 28,
+            "MD5": "d1f3908682a36b7a764ae6a83eb58b85",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/fabric_loader_dependencies.json",
             "path": "config/fabric_loader_dependencies.json"
           },
