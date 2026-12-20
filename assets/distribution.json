@@ -181,8 +181,8 @@
             "def": true
           },
           "artifact": {
-            "size": 185601,
-            "MD5": "a1733b88916fad5f9021bd2b9944de92",
+            "size": 195169,
+            "MD5": "8a96966ff5e26ad947681808bdfabbaf",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamonphone-2.0.0%2B26.4.1.jar",
             "path": null
           },
@@ -266,8 +266,8 @@
             "def": true
           },
           "artifact": {
-            "size": 5756842,
-            "MD5": "a0dc2bb12967f00a2365fcdb2b432b0a",
+            "size": 5759096,
+            "MD5": "53603e36cb8e2c95822f79d09a29870e",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cobbleui-fabric-0.42.14-port%2B26.4.1.jar",
             "path": null
           },
