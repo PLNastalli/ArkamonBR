@@ -70,7 +70,8 @@
 
 ### Distribution
 - Fully compatible with the Helios **`distribution.json`** format (servers, modules `Library`/`ForgeHosted`/`Forge`/`Fabric`/`Mods`/`VersionManifest`/`File`, `javaOptions`, `rss`, Discord).
-- **Single self-contained `.exe`**: fonts, images, icons and translations are embedded into the binary (~26 MB). No console window, no installer.
+- **Bundled server — ArkamonBR (Minecraft 26.4.1)**: the executable ships its own `assets/distribution.json` (written to `%APPDATA%\ArkamonBR\distribution.json` at startup; no remote index is pulled). It launches vanilla 26.4.1 + **Fabric 0.20.1** (Java 25) with the 59 mods of the ArkamonBR 26.4.1 modpack installed as drop-in mods (Cobblemon, Voxy, CobbleUI, ArkamonPhone, MegaShowdown, ...).
+- **Single self-contained `.exe`**: fonts, images, icons and translations are embedded into the binary (~27 MB). No console window, no installer.
 
 ## 📥 Download
 
@@ -162,7 +163,7 @@ ArkamonBR/
 ```
 PLAY
  └─ validates selected JVM (or runs system scan / installs Java)
-     └─ refreshes distribution.json (falls back to local cache)
+     └─ loads bundled distribution.json (local, synced at startup)
          └─ FullRepair: validates Mojang index (4 stages) + distro modules (MD5)
              └─ downloads only what's missing (parallel, hash checked)
                  └─ loads version.json and the mod loader manifest
@@ -203,7 +204,7 @@ The launcher consumes a `distribution.json` in the Helios format. Minimal exampl
 }
 ```
 
-Default URL (`REMOTE_DISTRO_URL` in `helios-core/src/distro.rs`), cached locally at `%APPDATA%\ArkamonBR\distribution.json`; for development there is `distribution_dev.json`.
+The release launcher ships a bundled `assets/distribution.json` containing the **ArkamonBR (Minecraft 26.4.1)** server: vanilla 26.4.1 + Fabric 0.20.1 (`net.fabricmc:fabric-loader:0.20.1` with the loader profile from `meta.fabricmc.net` as `VersionManifest` and the ASM / sponge-mixin / intermediary libraries) and the 59 mods of the modpack dropped into `instances/ArkamonBR-26.4.1/mods` (listed in Settings → Mods as drop-in mods). On startup `main.rs` syncs it to `%APPDATA%\ArkamonBR\distribution.json`; `DistributionApi` still accepts a remote URL (`REMOTE_DISTRO_URL` in `helios-core/src/distro.rs`) or a local `distribution_dev.json`.
 
 Supported module types: `Library`, `ForgeHosted`, `Forge`, `Fabric`, `LiteLoader`, `ForgeMod`, `FabricMod`, `LiteMod`, `File`, `VersionManifest`.
 

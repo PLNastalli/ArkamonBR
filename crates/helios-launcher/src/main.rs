@@ -24,7 +24,7 @@ use gpui::{
 };
 use gpui_platform::application;
 use helios_core::config::Config;
-use helios_core::distro::{DistributionApi, REMOTE_DISTRO_URL};
+use helios_core::distro::DistributionApi;
 use helios_core::paths;
 
 use crate::app::LauncherApp;
@@ -86,11 +86,19 @@ fn main() {
             }
         };
         let data_dir = config.data_directory();
+        // The launcher ships its own distribution bundled in the executable:
+        // sync it into the user data dir on every start and skip the remote
+        // demo index so the bundled servers are always authoritative.
+        let bundled_distro = include_str!("../../../assets/distribution.json");
+        let _ = std::fs::create_dir_all(&launcher_dir);
+        if let Err(e) = std::fs::write(launcher_dir.join("distribution.json"), bundled_distro) {
+            log::warn!("Failed to write bundled distribution.json: {}", e);
+        }
         let distro_api = Arc::new(DistributionApi::new(
             &launcher_dir,
             &paths::common_dir(&data_dir),
             &paths::instance_dir(&data_dir),
-            REMOTE_DISTRO_URL,
+            "",
         ));
         let bkid = {
             let n = assets::embedded_background_count().max(1);

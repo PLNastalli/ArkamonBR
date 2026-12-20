@@ -306,6 +306,12 @@ fn resolve_mojang_libraries(
             if let Err(e) = extract_zip_entries(&zip_path, temp_native, &exclusions, true) {
                 log::error!("Error while extracting native library {}: {}", lib.name, e);
             }
+            // Keep the natives jar on the classpath as well: modern clients let
+            // LWJGL/JNA load and extract their natives from classpath jars
+            // (SharedLibraryExtractPath / jna.tmpdir) and 26.4.1 points
+            // java.library.path at <natives>/java. Keyed by full name (with
+            // classifier) so it never collides with the base library entry.
+            libs.insert(lib.name.clone(), zip_path.to_string_lossy().into_owned());
         } else {
             let Some(artifact) = &downloads.artifact else {
                 continue;
@@ -544,6 +550,11 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         .join(crate::paths::temp_native_folder())
         .join(util::random_hex(16));
     std::fs::create_dir_all(&temp_native)?;
+    // Modern (1.19+) launches point java.library.path / LWJGL / JNA / netty at
+    // subdirectories of the natives directory; make sure they exist up front.
+    for sub in ["java", "lwjgl", "jna", "netty"] {
+        std::fs::create_dir_all(temp_native.join(sub))?;
+    }
 
     let forge_mod_list_file = game_dir.join("forgeMods.list");
     let fml_dir = game_dir.join("forgeModList.json");
@@ -726,6 +737,8 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
                             "auth_access_token" => Some(inp.account.access_token.clone()),
                             "user_type" => Some(if inp.account.is_microsoft() { "msa".into() } else { "mojang".into() }),
                             "version_type" => Some(inp.vanilla.kind.clone()),
+                            "clientid" => Some(String::new()),
+                            "auth_xuid" => Some(String::new()),
                             "resolution_width" => Some(inp.game.res_width.to_string()),
                             "resolution_height" => Some(inp.game.res_height.to_string()),
                             "natives_directory" => Some(
