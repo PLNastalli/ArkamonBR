@@ -10,6 +10,7 @@ mod rich;
 mod settings;
 mod tasks;
 mod theme;
+mod updater;
 mod views;
 mod winops;
 
@@ -37,6 +38,7 @@ fn main() {
         "Starting ArkamonBR Launcher {} (Rust / GPUI native)",
         helios_core::util::LAUNCHER_VERSION
     );
+    updater::cleanup_old_exe();
 
     application()
         .with_assets(Assets)
@@ -86,19 +88,24 @@ fn main() {
             }
         };
         let data_dir = config.data_directory();
-        // The launcher ships its own distribution bundled in the executable:
-        // sync it into the user data dir on every start and skip the remote
-        // demo index so the bundled servers are always authoritative.
+        // Distribution: the executable embeds a fallback copy of its distribution
+        // (assets/distribution.json) and pulls the current one from the repo on
+        // every start/launch, so mod/config updates apply without a new exe.
+        const REMOTE_DISTRO_URL: &str =
+            "https://raw.githubusercontent.com/PLNastalli/ArkamonBR/main/assets/distribution.json";
         let bundled_distro = include_str!("../../../assets/distribution.json");
         let _ = std::fs::create_dir_all(&launcher_dir);
-        if let Err(e) = std::fs::write(launcher_dir.join("distribution.json"), bundled_distro) {
-            log::warn!("Failed to write bundled distribution.json: {}", e);
+        let local_distro = launcher_dir.join("distribution.json");
+        if !local_distro.exists() {
+            if let Err(e) = std::fs::write(&local_distro, bundled_distro) {
+                log::warn!("Failed to write bundled distribution.json: {}", e);
+            }
         }
         let distro_api = Arc::new(DistributionApi::new(
             &launcher_dir,
             &paths::common_dir(&data_dir),
             &paths::instance_dir(&data_dir),
-            "",
+            REMOTE_DISTRO_URL,
         ));
         let bkid = {
             let n = assets::embedded_background_count().max(1);

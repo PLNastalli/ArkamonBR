@@ -2341,7 +2341,7 @@ checksum = "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea"
 
 [[package]]
 name = "helios-core"
-version = "2.2.1"
+version = "2.2.2"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2366,7 +2366,7 @@ dependencies = [
 
 [[package]]
 name = "helios-launcher"
-version = "2.2.1"
+version = "2.2.2"
 dependencies = [
  "anyhow",
  "chrono",
@@ -2376,6 +2376,7 @@ dependencies = [
  "gpui_http_client",
  "gpui_platform",
  "helios-core",
+ "hex",
  "html-escape",
  "log",
  "opener",
@@ -2385,6 +2386,7 @@ dependencies = [
  "semver",
  "serde",
  "serde_json",
+ "sha2 0.10.9",
  "unicode-segmentation",
  "uuid",
  "windows-sys 0.59.0",

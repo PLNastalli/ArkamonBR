@@ -538,6 +538,7 @@ impl LauncherApp {
         self.refresh_server_status(cx);
         self.init_news(cx);
         self.check_for_updates(false, cx);
+        self.auto_update(cx);
 
         if !self.first_launch && is_logged_in {
             self.validate_selected_account(cx);
@@ -709,6 +710,52 @@ impl LauncherApp {
         cx.notify();
     }
 
+    /// Self-update: when a newer GitHub release is published, downloads its
+    /// ArkamonBR.exe and restarts into it automatically (waits while idle).
+    pub fn auto_update(&mut self, cx: &mut Context<Self>) {
+        if cfg!(debug_assertions) {
+            return;
+        }
+        let this = cx.entity();
+        cx.spawn(async move |_weak, cx| {
+            let found = cx
+                .background_executor()
+                .spawn(async move { crate::updater::check_download_latest() })
+                .await;
+            let Some((version, path)) = found else {
+                return;
+            };
+            // Do not cut off an in-flight game launch/validation.
+            let mut checks = 0;
+            loop {
+                let busy = this.update(cx, |app, _| {
+                    matches!(app.launch, LaunchState::Busy { .. })
+                });
+                if !busy {
+                    break;
+                }
+                checks += 1;
+                if checks > 90 {
+                    log::info!("Auto-update: launcher busy for too long; will apply on next start.");
+                    return;
+                }
+                cx.background_executor()
+                    .timer(Duration::from_secs(2))
+                    .await;
+            }
+            this.update(cx, |app, cx| {
+                app.save_config();
+                log::info!("Auto-update: applying v{}, restarting...", version);
+                if crate::updater::apply_update(&path) {
+                    cx.quit();
+                } else {
+                    log::warn!("Auto-update: could not apply v{}; continuing on current version.", version);
+                }
+            });
+        })
+        .detach();
+    }
+
     pub fn check_for_updates(&mut self, _manual: bool, cx: &mut Context<Self>) {
         if matches!(self.settings.update, UpdateStatus::Checking) {
             return;
@@ -720,7 +767,7 @@ impl LauncherApp {
                 .background_executor()
                 .spawn(async move {
                     let resp = util::http_quick()
-                        .get("https://api.github.com/repos/dscalzi/HeliosLauncher/releases?per_page=20")
+                        .get("https://api.github.com/repos/PLNastalli/ArkamonBR/releases?per_page=20")
                         .send()
                         .map_err(|e| e.to_string())?;
                     if !resp.status().is_success() {
