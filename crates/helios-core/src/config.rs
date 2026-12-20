@@ -238,6 +238,14 @@ impl Config {
         // to reserve the full amount immediately. Keep -Xmx untouched and start
         // the heap at 512M so it grows on demand.
         for jc in cfg.java_config.values_mut() {
+            // HotSpot rejects fractional heap units ("-Xmx6.5G" -> "Invalid
+            // maximum heap size"); rewrite old slider values to whole MB.
+            if !jc.max_ram.is_empty() {
+                jc.max_ram = sanitize_ram_label(&jc.max_ram);
+            }
+            if !jc.min_ram.is_empty() {
+                jc.min_ram = sanitize_ram_label(&jc.min_ram);
+            }
             if !jc.min_ram.is_empty()
                 && ram_to_gb(&jc.min_ram) >= ram_to_gb(&jc.max_ram)
                 && ram_to_gb(&jc.max_ram) > 1.0
@@ -609,6 +617,57 @@ pub fn gb_to_ram_label(gb: f64) -> String {
     if (rounded.fract()).abs() < 0.001 {
         format!("{}G", rounded as i64)
     } else {
-        format!("{:.1}G", rounded)
+        // HotSpot only accepts integer heap sizes: half-GB slider values
+        // become whole megabytes ("6.5G" -> "6656M").
+        format!("{}M", (rounded * 1024.0).round().max(1.0) as i64)
+    }
+}
+
+/// Rewrites a RAM label into a value HotSpot accepts for -Xms/-Xmx ("6G",
+/// "6656M", ...). Fractional units like "6.5G" kill the JVM with "Invalid
+/// maximum heap size", so they are converted to whole megabytes.
+pub fn sanitize_ram_label(value: &str) -> String {
+    let v = value.trim().to_ascii_uppercase();
+    let valid = v.len() >= 2 && {
+        let unit = v.chars().last().unwrap_or('M');
+        let num = &v[..v.len() - 1];
+        matches!(unit, 'K' | 'M' | 'G' | 'T')
+            && !num.is_empty()
+            && num.chars().all(|c| c.is_ascii_digit())
+            && num.parse::<u64>().map(|n| n > 0).unwrap_or(false)
+    };
+    if valid {
+        return v;
+    }
+    let unit = v.chars().last().unwrap_or('G');
+    let num_part = v.trim_end_matches(|c: char| c.is_ascii_alphabetic()).replace(',', ".");
+    let mut n = num_part.parse::<f64>().unwrap_or(2.0);
+    if !n.is_finite() || n <= 0.0 {
+        n = 2.0;
+    }
+    let mb = match unit {
+        'K' => n / 1024.0,
+        'M' => n,
+        'T' => n * 1024.0 * 1024.0,
+        _ => n * 1024.0,
+    };
+    format!("{}M", mb.round().max(1.0) as i64)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn ram_labels_are_hotspot_safe() {
+        assert_eq!(sanitize_ram_label("6.5G"), "6656M");
+        assert_eq!(sanitize_ram_label("0.5G"), "512M");
+        assert_eq!(sanitize_ram_label("2.5g"), "2560M");
+        assert_eq!(sanitize_ram_label("6G"), "6G");
+        assert_eq!(sanitize_ram_label("512m"), "512M");
+        assert_eq!(sanitize_ram_label("2048M"), "2048M");
+        assert_eq!(gb_to_ram_label(6.5), "6656M");
+        assert_eq!(gb_to_ram_label(7.0), "7G");
+        assert_eq!(gb_to_ram_label(0.5), "512M");
     }
 }

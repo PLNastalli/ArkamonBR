@@ -546,20 +546,20 @@ pub struct LaunchPlan {
 }
 
 /// Caps -Xmx to a safe fraction of physical RAM so machines with less memory
-/// than the pack author's can still initialize the JVM.
-fn clamp_max_ram(label: &str) -> String {
-    let total_gb = crate::config::total_memory_gb();
+/// than the pack author's can still initialize the JVM. Whole GB only -
+/// HotSpot rejects fractional units ("-Xmx6.5G" -> "Invalid maximum heap size").
+fn clamp_max_ram(label: &str, total_gb: f64) -> String {
     if total_gb <= 0.0 {
         return label.to_string();
     }
     let want = crate::config::ram_to_gb(label);
-    let cap = (((total_gb * 0.6) * 2.0).floor() / 2.0).max(1.0);
+    let cap = (total_gb * 0.6).floor().max(1.0);
     if want > cap {
         log::warn!(
-            "Requested max RAM {} exceeds safe limit for {:.0} GB of RAM; using {:.1}G.",
+            "Requested max RAM {} exceeds safe limit for {:.0} GB of RAM; using {:.0}G.",
             label, total_gb, cap
         );
-        crate::config::gb_to_ram_label(cap)
+        format!("{}G", cap as i64)
     } else {
         label.to_string()
     }
@@ -567,7 +567,15 @@ fn clamp_max_ram(label: &str) -> String {
 
 pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
     let server_id = &inp.server.raw.id;
-    let max_ram = clamp_max_ram(inp.max_ram);
+    let max_ram = crate::config::sanitize_ram_label(&clamp_max_ram(
+        inp.max_ram,
+        crate::config::total_memory_gb(),
+    ));
+    let mut min_ram = crate::config::sanitize_ram_label(inp.min_ram);
+    if crate::config::ram_to_gb(&min_ram) > crate::config::ram_to_gb(&max_ram) {
+        // Clamp may have lowered -Xmx below an old -Xms; keep the JVM valid.
+        min_ram = "512M".to_string();
+    }
     let game_dir = inp.instance_dir.join(server_id);
     std::fs::create_dir_all(&game_dir)?;
     let temp_native = std::env::temp_dir()
@@ -652,7 +660,7 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
             }
         }
         raw_args.push(Value::String(format!("-Xmx{}", max_ram)));
-        raw_args.push(Value::String(format!("-Xms{}", inp.min_ram)));
+        raw_args.push(Value::String(format!("-Xms{}", min_ram)));
         for o in inp.jvm_options {
             raw_args.push(Value::String(o.clone()));
         }
@@ -828,7 +836,7 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         args.push("-cp".to_string());
         args.push(cp.join(sep));
         args.push(format!("-Xmx{}", max_ram));
-        args.push(format!("-Xms{}", inp.min_ram));
+        args.push(format!("-Xms{}", min_ram));
         for o in inp.jvm_options {
             args.push(o.clone());
         }
@@ -1074,5 +1082,20 @@ pub fn spawn_game(plan: &LaunchPlan, launch_detached: bool) -> Result<Child> {
 pub fn cleanup_plan_temp(plan: &LaunchPlan) {
     if plan.temp_native_path.exists() {
         let _ = std::fs::remove_dir_all(&plan.temp_native_path);
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn clamp_uses_whole_gb() {
+        // 12 GB machine reporting ~11.2 GB usable: 60% = 6.72 -> 6G (was "6.5G").
+        assert_eq!(clamp_max_ram("8G", 11.2), "6G");
+        assert_eq!(clamp_max_ram("9G", 16.0), "9G");
+        assert_eq!(clamp_max_ram("8G", 8.0), "4G");
+        assert_eq!(clamp_max_ram("4G", 11.2), "4G");
+        assert_eq!(clamp_max_ram("6G", 0.0), "6G");
     }
 }
