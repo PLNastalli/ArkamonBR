@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 59 mods (Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 59 mods (16 required + 43 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -153,6 +153,1821 @@
               "subModules": []
             }
           ]
+        },
+        {
+          "id": "generated.fabricmod:arkamon:1.0.1@jar",
+          "name": "Arkamon • Telhados e fachadas",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 57053,
+            "MD5": "05c2269f0398f81af728cb8c75b839ec",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamon-telhados-1.0.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:arkamonphone:2.0.0+26.4.1@jar",
+          "name": "ArkamonBR Celular",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 185601,
+            "MD5": "a1733b88916fad5f9021bd2b9944de92",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamonphone-2.0.0%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:mr_axis:0.9.0@jar",
+          "name": "Axis World Editor",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 19777650,
+            "MD5": "d89db343ae46f762583edd1782dfe464",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/axis-0.9.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:cobblemon:1.8.2+26.4.1@jar",
+          "name": "Cobblemon (Unofficial 26.1.2 Port)",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 150147605,
+            "MD5": "5acd9fe044628e6d7b74d23dc358a767",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/Cobblemon-fabric-1.8.2%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:cobblemon-battle-extras:1.13.47+26.4.1@jar",
+          "name": "Cobblemon Battle Extras",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 1484644,
+            "MD5": "f8d14039428f128de569e8074912295c",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/CobblemonBattleExtras-fabric-1.13.47%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:mega_showdown:1.4+26.4.1@jar",
+          "name": "Cobblemon: Mega Showdown",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 21259449,
+            "MD5": "a4ddaefada3df1835340ff563feea87e",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/MegaShowdown-fabric-1.4%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:cobbleui:0.42.14-port+26.4.1@jar",
+          "name": "CobbleUI",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 5756842,
+            "MD5": "a0dc2bb12967f00a2365fcdb2b432b0a",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cobbleui-fabric-0.42.14-port%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:exlinefurniture:1.0.8+26.4.1@jar",
+          "name": "Exline's Furniture",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 61506470,
+            "MD5": "69341a1250d40dc7752c23a6e2c23014",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/exlinesfurniture-fabric-1.0.8%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:fabric-api:0.170.0+26.4.1@jar",
+          "name": "Fabric API",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 1846790,
+            "MD5": "dddc00266453aaffd2b23c5384178ab0",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/fabric-api-0.170.0%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:fabric-language-kotlin:1.14.4+kotlin.2.5.0@jar",
+          "name": "Fabric Language Kotlin",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 8344584,
+            "MD5": "0a699de3d7d3314b1d7362c6224a8bc0",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/fabric-language-kotlin-1.14.4%2Bkotlin.2.5.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:fusion:1.3.18@jar",
+          "name": "Fusion",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 960955,
+            "MD5": "57591e540c204f381294ee47e93d7757",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/fusion-1.3.18-fabric-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:polydecorations:0.14.1+26.4.1@jar",
+          "name": "PolyDecorations",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 1988636,
+            "MD5": "4962074140aac527b472f4b02e954dff",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/polydecorations-0.14.1%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:polymer-bundled:0.19.1+26.4.1@jar",
+          "name": "Polymer",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 1446929,
+            "MD5": "8a0b57d14563621fe62559cc0843a3c2",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/polymer-bundled-0.19.1%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:rechiseled:1.3.0@jar",
+          "name": "Rechiseled",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 14324907,
+            "MD5": "14446d5da64456276b01dcba73533688",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/rechiseled-1.3.0-fabric-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:supermartijn642configlib:1.1.8@jar",
+          "name": "SuperMartijn642's Config Library",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 206132,
+            "MD5": "386cc65cca0954e36227eb05f22367e4",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/supermartijn642configlib-1.1.8-fabric-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:supermartijn642corelib:1.1.29@jar",
+          "name": "SuperMartijn642's Core Lib",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 720015,
+            "MD5": "a94e7b912447cced19e577fd7d2ff83d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/supermartijn642corelib-1.1.29-fabric-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:animatica:0.7.1+beta.1+26.4-fabric@jar",
+          "name": "Animatica Refabricated",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 132810,
+            "MD5": "a71a4092aa6d770bb1f38b8456267a29",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/animatica-0.7.1-beta.1-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:aparelho:1.1.0+26.4.1@jar",
+          "name": "Aparelho • ArkamonBR",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 81763,
+            "MD5": "eb40e16d73273bcbe8245cb1d9546058",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/aparelho-fabric-1.1.0%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:betterblockentities:1.4.1+mc26.4@jar",
+          "name": "BBE",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 207969,
+            "MD5": "4b250a36ad9b91c0a3ad9c1c125effff",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/bbe-fabric-1.4.1-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:bettermounthud:1.3.1@jar",
+          "name": "Better Mount HUD",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 20780,
+            "MD5": "22c665b2e8ea22d26368cb20116ea8c1",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/bettermounthud-1.3.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:bettergrass:1.8.8+fabric.26.3@jar",
+          "name": "BetterGrassify",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 89214,
+            "MD5": "c1c160ed83955ab9f306b0535e29d4a5",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/BetterGrassify-1.8.8%2Bfabric.26.3.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:cape-provider:6.1.0@jar",
+          "name": "Cape Provider",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 243469,
+            "MD5": "bb9a92e17b1da8de98245edd746fe9b4",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cape-provider-6.1.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:cloth-config:26.4.173@jar",
+          "name": "Cloth Config v26.4",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1134145,
+            "MD5": "ab35484d74ac5e7498561b475719937d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cloth-config-fabric-26.4.173.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:config_manager:1.2.0@jar",
+          "name": "Config Manager",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 87372,
+            "MD5": "cb07fafb60b71d4a97add49b86642239",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/ConfigManager-fabric-26.4-1.2.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:continuity:3.0.1+26.3@jar",
+          "name": "Continuity",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1002033,
+            "MD5": "fc9ba23f0b9a2ff6ed2c8e906091a0ab",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/continuity-3.0.1%2B26.3.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:controlify:4.1.0+mc26.4@jar",
+          "name": "Controlify",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 7565282,
+            "MD5": "4041d99a6c6177d55095a38fe26347a9",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/controlify-4.1.0-mc26.4-universal.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:crash_assistant:1.11.15@jar",
+          "name": "Crash Assistant",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 3469100,
+            "MD5": "69e9be73481d2d4fe5e74cd57ed147c1",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/CrashAssistant-fabric-26.4-1.11.15.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:cwb:5.0.1+26.3@jar",
+          "name": "Cubes Without Borders",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 94784,
+            "MD5": "d0d9ad7fc60bff40e751d32f56a38330",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cwb-5.0.1-26.3.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:debugify:26.4.0.0@jar",
+          "name": "Debugify",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 348709,
+            "MD5": "efc89f811feea07d4c5970e498da760a",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/debugify-26.4.0.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:dynamic_fps:3.11.11@jar",
+          "name": "Dynamic FPS",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 189539,
+            "MD5": "b159d615ddef3643ff565c7161a12433",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/dynamic-fps-3.11.11-minecraft-26.4.0-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:easy_sit:1-v2.1.3@jar",
+          "name": "Easy Sit",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 93769,
+            "MD5": "2a040086c973554fead160b524e88e94",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/easy-sit-v2.1.3.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:entity_model_features:3.3.16@jar",
+          "name": "Entity Model Features",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 686204,
+            "MD5": "a7aefe10e2ea4509e2acec1e57e7b60c",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/entity_model_features-3.3.16-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:entity_texture_features:7.2.10@jar",
+          "name": "Entity Texture Features",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 831071,
+            "MD5": "6460ebb1362fb46f5d48e3578ceb7d80",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/entity_texture_features-7.2.10-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:entityculling:1.12.3@jar",
+          "name": "EntityCulling",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1525850,
+            "MD5": "5863fba318854a2efd2ba622487c3e46",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/entityculling-fabric-1.12.3-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:ferritecore:9.0.0@jar",
+          "name": "FerriteCore",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 72677,
+            "MD5": "9d96f643cfd220b75f47c94ea56ebc2a",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/ferritecore-9.0.0-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:forgeconfigapiport:26.4.2@jar",
+          "name": "Forge Config API Port",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 608141,
+            "MD5": "f168bb9a474da0b59ff02667a3ab6acc",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/forgeconfigapiport-v26.4.2-mc26.4.x-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:immediatelyfast:1.18.0+26.4@jar",
+          "name": "ImmediatelyFast",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 105392,
+            "MD5": "3eb9a6983a77e23330e12518eea4a6dc",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/ImmediatelyFast-Fabric-1.18.0-26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:iris:1.12.5+mc26.4.1@jar",
+          "name": "Iris",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 3358877,
+            "MD5": "93ea1137526f295f152d0447a4eb9dde",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/iris-fabric-1.12.5%2Bmc26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:ixeris:4.7.1+26.4-fabric@jar",
+          "name": "Ixeris",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 768961,
+            "MD5": "a861f15931e4f45fa622092e5b68e537",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/Ixeris-4.7.1-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:lambdynlights:4.14.1+26.4@jar",
+          "name": "LambDynamicLights",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1353027,
+            "MD5": "6b0069fe23ad313f8ba692017d380850",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/lambdynamiclights-4.14.1-26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:lithium:0.27.1+mc26.4@jar",
+          "name": "Lithium",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 926695,
+            "MD5": "b442dcac2b2ec34a47b54eb70a8079f5",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/lithium-fabric-0.27.1-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:main_menu_credits:1.4.1+26.4@jar",
+          "name": "Main Menu Credits",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 31287,
+            "MD5": "bc95abd1193b8e2f0a9a749cdc322b6a",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/main-menu-credits-1.4.1-26.4-universal.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:mixintrace:1.0@jar",
+          "name": "MixinTrace Reborn",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 7167,
+            "MD5": "de87dd33ae556863cce8c6f815133bf9",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/mixintrace-1.0-26.1-universal.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:modmenu:22.0.0-rc.3@jar",
+          "name": "Mod Menu",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 897775,
+            "MD5": "bbf335d72cf423c96acbec27351eab50",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/modmenu-22.0.0-rc.3.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:modernfix:5.27.21-build.3@jar",
+          "name": "ModernFix",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1180444,
+            "MD5": "6dcebd8c84f6049aa4d7327120cb1b2c",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/modernfix-5.27.21-build.3.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:morechathistory:2.0.0@jar",
+          "name": "More Chat History",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 3773,
+            "MD5": "89baaf10d39c96e70460765738afb201",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/morechathistory-2.0.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:moreculling:1.10.0-beta.1@jar",
+          "name": "More Culling",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 297068,
+            "MD5": "73a322ca502f083fa2a10bc5620c4c7e",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/moreculling-fabric-26.4-1.10.0-beta.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:more_cobblemon_tweaks:1.3.6+26.4.1@jar",
+          "name": "MoreCobblemonTweaks",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 131333,
+            "MD5": "48482dbb748dfe7521fb27c10d67dfe3",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/MoreCobblemonTweaks-fabric-1.3.6%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:placeholder-api:3.1.0-beta.1+26.2@jar",
+          "name": "Placeholder API",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 254973,
+            "MD5": "2acee95d87c4e626781880017e3ee03d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/placeholder-api-3.1.0-beta.1%2B26.2.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:reeses-sodium-options:2.2.9+mc26.4@jar",
+          "name": "Reese's Sodium Options",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 251176,
+            "MD5": "bc1f458ae749f92b8fad1df49048cf7e",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/reeses-sodium-options-fabric-2.2.9-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:rrls:5.3.0+mc.26.4.1@jar",
+          "name": "Remove Reloading Screen",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 116266,
+            "MD5": "9e1f308cc69cfc1c6759d5ca516d9b8f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/rrls-5.3.0-mc.26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:renice-shot:1.4.1+mc26.4.1@jar",
+          "name": "Renice Shot",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 52952,
+            "MD5": "c72d2d56d8677844ff8191c464f13797",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/renice-shot-1.4.1-mc26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:skyboxify:3.6.2@jar",
+          "name": "Skyboxify",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 303198,
+            "MD5": "67ade957e9a92cf0ce35dba91eeab1f0",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/skyboxify-3.6.2-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:sodium:0.9.4+mc26.4@jar",
+          "name": "Sodium",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 2228088,
+            "MD5": "2d5687f3ebe0bf9f4914a994b7ad6d51",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/sodium-fabric-0.9.4%2Bmc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:sodium-extra:0.9.10+mc26.4.1@jar",
+          "name": "Sodium Extra",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 549467,
+            "MD5": "c6ac0bd577e105bf025788bc3917882f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/sodium-extra-fabric-0.9.10-mc26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:sspb:8.1.0@jar",
+          "name": "Sodium Shadowy Path Blocks",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 73489,
+            "MD5": "8ee152da5a5f47f18b2e2d8e8faf6aae",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/sodium-shadowy-path-blocks-fabric-8.1.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:voxy:0.2.21-beta+26.4.1@jar",
+          "name": "Voxy",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 76100141,
+            "MD5": "bf85f8eddac3b2b130c90bc90a01c897",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/voxy-0.2.21-beta%2B26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:yet_another_config_lib_v3:3.9.12+26.4-fabric@jar",
+          "name": "YetAnotherConfigLib",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1127546,
+            "MD5": "8a01d9b9ae44e0439cd248389880fe61",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/yet_another_config_lib_v3-3.9.12-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:zoomify:2.17.2+mc26.4@jar",
+          "name": "Zoomify",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 580211,
+            "MD5": "08d507dfe10ec96c85527ecc5116a42b",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/zoomify-2.17.2-mc26.4-universal.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "aparelho.json",
+          "name": "aparelho.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 138,
+            "MD5": "388575e55f54e7e328757bf2beb56b6c",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/aparelho.json",
+            "path": "config/aparelho.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "BBEConfig.json",
+          "name": "BBEConfig.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1684,
+            "MD5": "e6f54e1d3a044d36479389291699a528",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/BBEConfig.json",
+            "path": "config/BBEConfig.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "bettergrass.json",
+          "name": "bettergrass.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 788,
+            "MD5": "62442dc41107402232f369ced8ca6563",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/bettergrass.json",
+            "path": "config/bettergrass.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cape-provider/config.json",
+          "name": "cape-provider/config.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 508,
+            "MD5": "02822ba360c80a9e0a91fa4006af23a8",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cape-provider__config.json",
+            "path": "config/cape-provider/config.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cobblemon-battle-extras-server.json",
+          "name": "cobblemon-battle-extras-server.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 72,
+            "MD5": "662f0671d84a76714175a92a3890359d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cobblemon-battle-extras-server.json",
+            "path": "config/cobblemon-battle-extras-server.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cobblemon-battle-extras.json",
+          "name": "cobblemon-battle-extras.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 4025,
+            "MD5": "3461c5f6520bb57bd50bfd63ea57acf0",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cobblemon-battle-extras.json",
+            "path": "config/cobblemon-battle-extras.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cobblemon/main.json",
+          "name": "cobblemon/main.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 4108,
+            "MD5": "c69ee5b27c1b2a0b00c3dcd84711a7a4",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cobblemon__main.json",
+            "path": "config/cobblemon/main.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cobbleui/servidor.json",
+          "name": "cobbleui/servidor.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 121,
+            "MD5": "3ac20e2170f2bf6bbf224fe2227d038d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cobbleui__servidor.json",
+            "path": "config/cobbleui/servidor.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cobbreeding/encryption",
+          "name": "cobbreeding/encryption",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 24,
+            "MD5": "10b4da861e930bd6a7db945795c4efa0",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cobbreeding__encryption",
+            "path": "config/cobbreeding/encryption"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cobbreeding/main.json",
+          "name": "cobbreeding/main.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1016,
+            "MD5": "9bb9a20c2ca6a2426992e38fcfb4c804",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cobbreeding__main.json",
+            "path": "config/cobbreeding/main.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "continuity.json",
+          "name": "continuity.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 61,
+            "MD5": "37778c4ab6f7b2538d1def2d241a0fba",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/continuity.json",
+            "path": "config/continuity.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "controlify/controlify.json",
+          "name": "controlify/controlify.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 592,
+            "MD5": "b5ec2357a96d13f320b59c3fb28f4d81",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/controlify__controlify.json",
+            "path": "config/controlify/controlify.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "controlify/profile-1.json",
+          "name": "controlify/profile-1.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 2647,
+            "MD5": "4c0e9113f54c45b4fa92a42a57de0f21",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/controlify__profile-1.json",
+            "path": "config/controlify/profile-1.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "crash_assistant/config.toml",
+          "name": "crash_assistant/config.toml",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 24214,
+            "MD5": "aad72f0933db22b9b2b2cb0027bb7dbc",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/crash_assistant__config.toml",
+            "path": "config/crash_assistant/config.toml"
+          },
+          "subModules": []
+        },
+        {
+          "id": "crash_assistant/crash_assistant_localization_overrides/README.md",
+          "name": "crash_assistant/crash_assistant_localization_overrides/README.md",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 2650,
+            "MD5": "b5ff102e457b882185ca9611f33aebaa",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/crash_assistant__crash_assistant_localization_overrides__README.md",
+            "path": "config/crash_assistant/crash_assistant_localization_overrides/README.md"
+          },
+          "subModules": []
+        },
+        {
+          "id": "crash_assistant/scripts/log_analysis/example.jexl",
+          "name": "crash_assistant/scripts/log_analysis/example.jexl",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 3495,
+            "MD5": "cef0690ca119861569662f5587100dbb",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/crash_assistant__scripts__log_analysis__example.jexl",
+            "path": "config/crash_assistant/scripts/log_analysis/example.jexl"
+          },
+          "subModules": []
+        },
+        {
+          "id": "crash_assistant/scripts/startup/example.jexl",
+          "name": "crash_assistant/scripts/startup/example.jexl",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 4408,
+            "MD5": "b783fb48246a944f0faf2f79c5d8db42",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/crash_assistant__scripts__startup__example.jexl",
+            "path": "config/crash_assistant/scripts/startup/example.jexl"
+          },
+          "subModules": []
+        },
+        {
+          "id": "cwb.json",
+          "name": "cwb.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 359,
+            "MD5": "3b2a0c88d2961b4ca51d693712d426c6",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/cwb.json",
+            "path": "config/cwb.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "dynamic_fps.json",
+          "name": "dynamic_fps.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 3,
+            "MD5": "8a80554c91d9fca8acb82f023de02f11",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/dynamic_fps.json",
+            "path": "config/dynamic_fps.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "entity_model_features.json",
+          "name": "entity_model_features.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1375,
+            "MD5": "53f5d1f8f4a3655477e148b1c006621b",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/entity_model_features.json",
+            "path": "config/entity_model_features.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "entity_texture_features.json",
+          "name": "entity_texture_features.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1452,
+            "MD5": "4e6ad77b59844f52be1d49be34ff884f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/entity_texture_features.json",
+            "path": "config/entity_texture_features.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "entityculling.json",
+          "name": "entityculling.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 2248,
+            "MD5": "4b613a5aed83e0410c9d37c77b480d6a",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/entityculling.json",
+            "path": "config/entityculling.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "etf_warnings.json",
+          "name": "etf_warnings.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 28,
+            "MD5": "b49b5603d2df29fa132f89ec91974572",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/etf_warnings.json",
+            "path": "config/etf_warnings.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "fabric_loader_dependencies.json",
+          "name": "fabric_loader_dependencies.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 68,
+            "MD5": "f930be27909d9b777d6c36f75ee8b7eb",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/fabric_loader_dependencies.json",
+            "path": "config/fabric_loader_dependencies.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "ferritecore.mixin.properties",
+          "name": "ferritecore.mixin.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 815,
+            "MD5": "d8fbc071aa2480c358ddc5636fb1d8e1",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/ferritecore.mixin.properties",
+            "path": "config/ferritecore.mixin.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "forgeconfigapiport.toml",
+          "name": "forgeconfigapiport.toml",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 522,
+            "MD5": "85622e0bdfbae8b225248c9a8f2cf5b4",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/forgeconfigapiport.toml",
+            "path": "config/forgeconfigapiport.toml"
+          },
+          "subModules": []
+        },
+        {
+          "id": "immediatelyfast.json",
+          "name": "immediatelyfast.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 984,
+            "MD5": "2fd8987c2ce0d260bb376405bc27c63d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/immediatelyfast.json",
+            "path": "config/immediatelyfast.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "iris-excluded.json",
+          "name": "iris-excluded.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 31,
+            "MD5": "670592b1394f12ab96d8432f14ac8dd9",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/iris-excluded.json",
+            "path": "config/iris-excluded.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "iris.properties",
+          "name": "iris.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 351,
+            "MD5": "b556346087f4a4980bfed4ee288cfea2",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/iris.properties",
+            "path": "config/iris.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "isxander-main-menu-credits.json",
+          "name": "isxander-main-menu-credits.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 271,
+            "MD5": "d7d20d61248fd48971c579ec6a307143",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/isxander-main-menu-credits.json",
+            "path": "config/isxander-main-menu-credits.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "ixeris.toml",
+          "name": "ixeris.toml",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 2346,
+            "MD5": "49e335319b9dc6e18e3830e217fe4eda",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/ixeris.toml",
+            "path": "config/ixeris.toml"
+          },
+          "subModules": []
+        },
+        {
+          "id": "lambdynlights.toml",
+          "name": "lambdynlights.toml",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1448,
+            "MD5": "ea1917df0f1c3fd26e782f0d9f5a63cc",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/lambdynlights.toml",
+            "path": "config/lambdynlights.toml"
+          },
+          "subModules": []
+        },
+        {
+          "id": "lithium.properties",
+          "name": "lithium.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 267,
+            "MD5": "65a61a8f2201e0a571d48a7f0295da19",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/lithium.properties",
+            "path": "config/lithium.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "mega_showdown/config.json",
+          "name": "mega_showdown/config.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 574,
+            "MD5": "75878b0b1b02619f4064ee8aefa6da71",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/mega_showdown__config.json",
+            "path": "config/mega_showdown/config.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "modernfix-mixins.properties",
+          "name": "modernfix-mixins.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 4280,
+            "MD5": "d046c4d8dff6aa8d11be48d7362073a2",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/modernfix-mixins.properties",
+            "path": "config/modernfix-mixins.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "modmenu.json",
+          "name": "modmenu.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 842,
+            "MD5": "f37fe3d4d285031ad85880cfb06cc4cb",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/modmenu.json",
+            "path": "config/modmenu.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "moreculling.toml",
+          "name": "moreculling.toml",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 495,
+            "MD5": "22d737e6f7603d86e8f71ad9d7fcb6fa",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/moreculling.toml",
+            "path": "config/moreculling.toml"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/auto-host.json",
+          "name": "polymer/auto-host.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 2631,
+            "MD5": "4574468d51c3dea4f96b2517b70f1ea8",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__auto-host.json",
+            "path": "config/polymer/auto-host.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/client.json",
+          "name": "polymer/client.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 587,
+            "MD5": "d0f25dc8d395f397fc63bb59a89a3bae",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__client.json",
+            "path": "config/polymer/client.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/common.json",
+          "name": "polymer/common.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 630,
+            "MD5": "2e51024fc4f2acd691135918093ec11d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__common.json",
+            "path": "config/polymer/common.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/networking.json",
+          "name": "polymer/networking.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 185,
+            "MD5": "5a5047bd872b08bcb27f96af35431db8",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__networking.json",
+            "path": "config/polymer/networking.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/resource-pack.json",
+          "name": "polymer/resource-pack.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 918,
+            "MD5": "a3bca675f6bb0f7930614df39ceb3591",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__resource-pack.json",
+            "path": "config/polymer/resource-pack.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/server.json",
+          "name": "polymer/server.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1182,
+            "MD5": "cccf1bded67bbe46af2473a3228e01cf",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__server.json",
+            "path": "config/polymer/server.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "polymer/sound-patch.json",
+          "name": "polymer/sound-patch.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 201,
+            "MD5": "0547a9b728cb4f64a4a2bc189012a56c",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/polymer__sound-patch.json",
+            "path": "config/polymer/sound-patch.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "renice-shot.properties",
+          "name": "renice-shot.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 245,
+            "MD5": "c49d36cef927a87f277c376520a0607d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/renice-shot.properties",
+            "path": "config/renice-shot.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "rrls.toml",
+          "name": "rrls.toml",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 977,
+            "MD5": "9247b03fee868a40523c76f9a557d02b",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/rrls.toml",
+            "path": "config/rrls.toml"
+          },
+          "subModules": []
+        },
+        {
+          "id": "skyboxify.json",
+          "name": "skyboxify.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 229,
+            "MD5": "62bbdac5ba4f61fe0446497fdf18672b",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/skyboxify.json",
+            "path": "config/skyboxify.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "sodium-extra-options.json",
+          "name": "sodium-extra-options.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 2078,
+            "MD5": "5c89512ea78bf1abbf9f9e0549486045",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/sodium-extra-options.json",
+            "path": "config/sodium-extra-options.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "sodium-extra.properties",
+          "name": "sodium-extra.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 360,
+            "MD5": "72b9d6dd6ada7b00ef334ee176054dbf",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/sodium-extra.properties",
+            "path": "config/sodium-extra.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "sodium-fingerprint.json",
+          "name": "sodium-fingerprint.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 427,
+            "MD5": "be5bde507d6dd1abed787c0275dde77f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/sodium-fingerprint.json",
+            "path": "config/sodium-fingerprint.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "sodium-mixins.properties",
+          "name": "sodium-mixins.properties",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 258,
+            "MD5": "a5b6a84e034d60be869ae33f2dba4e2b",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/sodium-mixins.properties",
+            "path": "config/sodium-mixins.properties"
+          },
+          "subModules": []
+        },
+        {
+          "id": "sodium-options.json",
+          "name": "sodium-options.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 782,
+            "MD5": "748ef361be0301bfeecef2cc8dc4245f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/sodium-options.json",
+            "path": "config/sodium-options.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "sodium-shadowy-path-blocks-options.json",
+          "name": "sodium-shadowy-path-blocks-options.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 107,
+            "MD5": "b5d80cf494ea8ed6c1fe761c92f8ea29",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/sodium-shadowy-path-blocks-options.json",
+            "path": "config/sodium-shadowy-path-blocks-options.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "transition.json",
+          "name": "transition.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 97,
+            "MD5": "31ba5caa4bcc56c2527e5d001e4f0f07",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/transition.json",
+            "path": "config/transition.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "trender.json",
+          "name": "trender.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 47,
+            "MD5": "c449ad0a8d190858ec253ed1bc75e05d",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/trender.json",
+            "path": "config/trender.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "voxy-config.json",
+          "name": "voxy-config.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 208,
+            "MD5": "b174c0b977ec3e9eec30a539bdea5a99",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/voxy-config.json",
+            "path": "config/voxy-config.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "yacl.json5",
+          "name": "yacl.json5",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 250,
+            "MD5": "9378f7cef65c5208431350700cf83a11",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/yacl.json5",
+            "path": "config/yacl.json5"
+          },
+          "subModules": []
+        },
+        {
+          "id": "zoomify.json",
+          "name": "zoomify.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 708,
+            "MD5": "df36a9c5c341b2efb36fb3a60800d0cb",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/zoomify.json",
+            "path": "config/zoomify.json"
+          },
+          "subModules": []
         }
       ]
     }

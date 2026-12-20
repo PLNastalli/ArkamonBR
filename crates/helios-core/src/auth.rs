@@ -6,6 +6,12 @@ use crate::lang;
 use crate::util::{self, now_ms};
 
 pub const DEFAULT_AZURE_CLIENT_ID: &str = "1ce6e35a-126f-48fd-97fb-54d143ac6d45";
+/// Public-client Azure app id registered for the native authorization-code
+/// flow with loopback redirect URIs (`http://127.0.0.1:<port>/`). Used for
+/// the automatic browser login: the browser is redirected back to a local
+/// socket we own, so no copy/paste of the redirect URL is needed. (This is
+/// the open-source PrismLauncher application id.)
+pub const LOOPBACK_CLIENT_ID: &str = "c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb";
 const REDIRECT_URI: &str = "https://login.microsoftonline.com/common/oauth2/nativeclient";
 const SCOPE: &str = "XboxLive.signin offline_access";
 const DEVICE_CODE_ENDPOINT: &str = "https://login.microsoftonline.com/consumers/oauth2/v2.0/devicecode";
@@ -131,6 +137,141 @@ pub fn extract_auth_code(input: &str) -> Option<String> {
     if cleaned.is_empty() { None } else { Some(cleaned) }
 }
 
+fn form_encode(s: &str) -> String {
+    let mut out = String::with_capacity(s.len() + 8);
+    for b in s.bytes() {
+        match b {
+            b'A'..=b'Z' | b'a'..=b'z' | b'0'..=b'9' | b'-' | b'_' | b'.' | b'~' => {
+                out.push(b as char)
+            }
+            _ => out.push_str(&format!("%{:02X}", b)),
+        }
+    }
+    out
+}
+
+/// Automatic Microsoft login: opens the authorize page in the default browser
+/// with a loopback redirect URI, then receives the authorization code on a
+/// local HTTP socket (no manual copy/paste of the redirect URL).
+pub struct LoopbackLogin {
+    pub url: String,
+    pub redirect_uri: String,
+    state: String,
+    listener: std::net::TcpListener,
+}
+
+/// Starts a loopback login: binds an ephemeral local port and builds the
+/// Microsoft authorize URL that redirects back to it.
+pub fn ms_start_loopback_login(client_id: &str) -> Result<LoopbackLogin, AuthError> {
+    let listener = std::net::TcpListener::bind("127.0.0.1:0").map_err(|e| {
+        log::error!("MS loopback bind failed: {}", e);
+        ms_error_unknown()
+    })?;
+    listener.set_nonblocking(true).ok();
+    let port = listener.local_addr().map(|a| a.port()).unwrap_or(0);
+    let redirect_uri = format!("http://127.0.0.1:{}/", port);
+    let state = util::random_hex(16);
+    let url = format!(
+        "https://login.microsoftonline.com/consumers/oauth2/v2.0/authorize?client_id={}&response_type=code&scope={}&redirect_uri={}&prompt=select_account&state={}",
+        form_encode(client_id),
+        form_encode(SCOPE),
+        form_encode(&redirect_uri),
+        form_encode(&state),
+    );
+    Ok(LoopbackLogin { url, redirect_uri, state, listener })
+}
+
+impl LoopbackLogin {
+    /// Blocks until the browser is redirected back with an authorization code
+    /// (or the timeout/cancel fires). Returns `(code, redirect_uri)` ready for
+    /// [`AuthEntry::LoopbackCode`]. Call from a background thread.
+    pub fn wait(
+        self,
+        timeout: std::time::Duration,
+        cancel: &dyn Fn() -> bool,
+    ) -> Result<(String, String), AuthError> {
+        use std::io::{Read, Write};
+        use std::time::{Duration, Instant};
+        let deadline = Instant::now() + timeout;
+        loop {
+            if cancel() {
+                return Err(ms_error_unknown());
+            }
+            if Instant::now() >= deadline {
+                return Err(AuthError::new(
+                    "auth.microsoft.error.loopbackTimeoutTitle",
+                    "auth.microsoft.error.loopbackTimeoutDesc",
+                ));
+            }
+            match self.listener.accept() {
+                Ok((mut stream, _)) => {
+                    let _ = stream.set_nonblocking(false);
+                    let _ = stream.set_read_timeout(Some(Duration::from_secs(3)));
+                    let mut buf = [0u8; 4096];
+                    let n = stream.read(&mut buf).unwrap_or(0);
+                    let req = String::from_utf8_lossy(&buf[..n]).into_owned();
+                    let target = req
+                        .lines()
+                        .next()
+                        .and_then(|l| l.split_whitespace().nth(1))
+                        .unwrap_or("/")
+                        .to_string();
+                    let path = target.split('?').next().unwrap_or("/");
+                    if path != "/" {
+                        // Ignore extra requests such as /favicon.ico.
+                        let _ = stream.write_all(
+                            b"HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n",
+                        );
+                        continue;
+                    }
+                    let mut code: Option<String> = None;
+                    let mut state: Option<String> = None;
+                    let mut error: Option<String> = None;
+                    if let Some(q) = target.splitn(2, '?').nth(1) {
+                        for pair in q.split('&') {
+                            let mut it = pair.splitn(2, '=');
+                            let k = it.next().unwrap_or("");
+                            let v = percent_decode(it.next().unwrap_or(""));
+                            match k {
+                                "code" => code = Some(v),
+                                "state" => state = Some(v),
+                                "error" => error = Some(v),
+                                _ => {}
+                            }
+                        }
+                    }
+                    let ok = error.is_none()
+                        && code.is_some()
+                        && state.as_deref() == Some(self.state.as_str());
+                    let page_ok = "<!doctype html><html><head><meta charset=\"utf-8\"><title>ArkamonBR</title></head><body style=\"font-family:'Segoe UI',sans-serif;text-align:center;padding-top:80px;background:#111;color:#fff\"><h2>Login concluido!</h2><p>Pode fechar esta aba e voltar para o ArkamonBR.</p></body></html>";
+                    let page_err = "<!doctype html><html><head><meta charset=\"utf-8\"><title>ArkamonBR</title></head><body style=\"font-family:'Segoe UI',sans-serif;text-align:center;padding-top:80px;background:#111;color:#fff\"><h2>Nao foi possivel concluir o login.</h2><p>Volte para o ArkamonBR e tente novamente.</p></body></html>";
+                    let html = if ok { page_ok } else { page_err };
+                    let resp = format!(
+                        "HTTP/1.1 200 OK\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
+                        html.len(),
+                        html
+                    );
+                    let _ = stream.write_all(resp.as_bytes());
+                    let _ = stream.flush();
+                    if ok {
+                        return Ok((code.unwrap(), self.redirect_uri.clone()));
+                    }
+                    if let Some(e) = error {
+                        log::warn!("MS loopback returned error: {}", e);
+                    }
+                    return Err(ms_error_unknown());
+                }
+                Err(ref e) if e.kind() == std::io::ErrorKind::WouldBlock => {
+                    std::thread::sleep(Duration::from_millis(120));
+                }
+                Err(e) => {
+                    log::error!("MS loopback accept failed: {}", e);
+                    return Err(ms_error_unknown());
+                }
+            }
+        }
+    }
+}
 pub fn ms_start_device_code(client_id: &str) -> Result<DeviceCode, AuthError> {
     let resp = util::http()
         .post(DEVICE_CODE_ENDPOINT)
@@ -235,6 +376,8 @@ pub struct MsAuthResult {
 
 pub enum AuthEntry<'a> {
     Code(&'a str),
+    /// Authorization code obtained through the local loopback redirect.
+    LoopbackCode { code: &'a str, redirect_uri: &'a str },
     MsRefresh(&'a str),
     McRefresh(&'a str, &'a str, &'a str), // access_token, refresh_token, ms_expires_at
     MsAccess { access_token: &'a str, refresh_token: &'a str, expires_in: i64 },
@@ -289,12 +432,23 @@ pub fn full_microsoft_auth_flow(client_id: &str, entry: AuthEntry<'_>) -> Result
             ms_refresh_token = t.refresh_token.clone();
             ms_expires_in = t.expires_in;
         }
+        AuthEntry::LoopbackCode { code, redirect_uri } => {
+            let t = ms_token_request(&[
+                ("client_id", client_id),
+                ("scope", SCOPE),
+                ("code", code),
+                ("redirect_uri", redirect_uri),
+                ("grant_type", "authorization_code"),
+            ])?;
+            ms_access_token = t.access_token.clone();
+            ms_refresh_token = t.refresh_token.clone();
+            ms_expires_in = t.expires_in;
+        }
         AuthEntry::MsRefresh(refresh) => {
             let t = ms_token_request(&[
                 ("client_id", client_id),
                 ("scope", SCOPE),
                 ("refresh_token", refresh),
-                ("redirect_uri", REDIRECT_URI),
                 ("grant_type", "refresh_token"),
             ])?;
             ms_access_token = t.access_token.clone();
@@ -452,7 +606,19 @@ pub fn validate_selected_microsoft(cfg: &mut Config) -> bool {
     let ms_tokens = current.microsoft.clone().unwrap_or_default();
     let ms_expired = now >= ms_tokens.expires_at.unwrap_or(0);
     if ms_expired {
-        match full_microsoft_auth_flow(DEFAULT_AZURE_CLIENT_ID, AuthEntry::MsRefresh(&ms_tokens.refresh_token)) {
+        // Refresh tokens are bound to the client id that issued them: try the
+        // Helios id first, then the automatic-login (loopback) id.
+        let refreshed = full_microsoft_auth_flow(
+            DEFAULT_AZURE_CLIENT_ID,
+            AuthEntry::MsRefresh(&ms_tokens.refresh_token),
+        )
+        .or_else(|_| {
+            full_microsoft_auth_flow(
+                LOOPBACK_CLIENT_ID,
+                AuthEntry::MsRefresh(&ms_tokens.refresh_token),
+            )
+        });
+        match refreshed {
             Ok(res) => {
                 let ms_exp = calculate_expiry(now, res.ms_expires_in);
                 let mc_exp = calculate_expiry(now, res.mc_expires_in);
@@ -782,4 +948,61 @@ pub fn add_offline_account(cfg: &mut Config, username: &str) -> String {
 pub fn is_valid_offline_username(name: &str) -> bool {
     let n = name.trim();
     (3..=16).contains(&n.len()) && n.chars().all(|c| c.is_ascii_alphanumeric() || c == '_')
+}
+
+#[cfg(test)]
+mod loopback_tests {
+    use super::*;
+    use std::io::{Read, Write};
+
+    #[test]
+    fn loopback_login_receives_code() {
+        let login = ms_start_loopback_login(LOOPBACK_CLIENT_ID).expect("start");
+        assert!(login.url.contains("redirect_uri=http%3A%2F%2F127.0.0.1%3A"));
+        assert!(login.url.contains("client_id=c36a9fb6-4f2a-41ff-90bd-ae7cc92031eb"));
+        let state = login.state.clone();
+        let port: u16 = login
+            .redirect_uri
+            .trim_start_matches("http://127.0.0.1:")
+            .trim_end_matches('/')
+            .parse()
+            .unwrap();
+        let t = std::thread::spawn(move || {
+            let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).expect("connect");
+            let req = format!(
+                "GET /?code=abc123&state={} HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n",
+                state
+            );
+            s.write_all(req.as_bytes()).unwrap();
+            let mut resp = String::new();
+            s.read_to_string(&mut resp).unwrap();
+            resp
+        });
+        let (code, ruri) = login
+            .wait(std::time::Duration::from_secs(5), &|| false)
+            .expect("code");
+        assert_eq!(code, "abc123");
+        assert!(ruri.starts_with("http://127.0.0.1:"));
+        let resp = t.join().unwrap();
+        assert!(resp.starts_with("HTTP/1.1 200"));
+    }
+
+    #[test]
+    fn loopback_login_ignores_bad_state_and_cancels() {
+        let login = ms_start_loopback_login(LOOPBACK_CLIENT_ID).expect("start");
+        let port: u16 = login
+            .redirect_uri
+            .trim_start_matches("http://127.0.0.1:")
+            .trim_end_matches('/')
+            .parse()
+            .unwrap();
+        std::thread::spawn(move || {
+            let mut s = std::net::TcpStream::connect(("127.0.0.1", port)).expect("connect");
+            let req = "GET /?code=abc123&state=wrong HTTP/1.1\r\nHost: 127.0.0.1\r\nConnection: close\r\n\r\n";
+            let _ = s.write_all(req.as_bytes());
+        });
+        assert!(login.wait(std::time::Duration::from_secs(5), &|| false).is_err());
+        let login2 = ms_start_loopback_login(LOOPBACK_CLIENT_ID).expect("start");
+        assert!(login2.wait(std::time::Duration::from_secs(5), &|| true).is_err());
+    }
 }

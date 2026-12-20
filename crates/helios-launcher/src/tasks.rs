@@ -179,17 +179,84 @@ impl LauncherApp {
     }
 
     pub fn start_ms_login(&mut self, cx: &mut Context<Self>) {
+        use std::sync::atomic::{AtomicBool, Ordering};
         self.ms_gen = self.ms_gen.wrapping_add(1);
-        self.ms_code_input
-            .update(cx, |inp, cx| inp.set_text_silent("", cx));
-        let url = auth::ms_authorize_url(auth::DEFAULT_AZURE_CLIENT_ID);
-        crate::app::open_url(&url);
+        let gen_id = self.ms_gen;
+        let login = match auth::ms_start_loopback_login(auth::LOOPBACK_CLIENT_ID) {
+            Ok(l) => l,
+            Err(e) => {
+                let ok = lang::js("landing.launch.okay", &[]);
+                self.show_alert(e.title, e.desc, ok, OverlayCmd::Close, None);
+                cx.notify();
+                return;
+            }
+        };
+        crate::app::open_url(&login.url);
+        self.ms_login_url = login.url.clone();
+        let cancel = std::sync::Arc::new(AtomicBool::new(false));
+        self.ms_cancel = cancel.clone();
         self.overlay = Some(Overlay::MsLogin {
             status: lang::js("waiting.waitingText", &[]),
             error: None,
-            busy: false,
+            busy: true,
         });
         cx.notify();
+        let this = cx.entity();
+        cx.spawn(async move |_weak, cx| {
+            let flow = cx
+                .background_executor()
+                .spawn(async move {
+                    let flag = cancel;
+                    let (code, redirect_uri) = login.wait(
+                        std::time::Duration::from_secs(300),
+                        &move || flag.load(Ordering::SeqCst),
+                    )?;
+                    auth::full_microsoft_auth_flow(
+                        auth::LOOPBACK_CLIENT_ID,
+                        AuthEntry::LoopbackCode { code: &code, redirect_uri: &redirect_uri },
+                    )
+                })
+                .await;
+            let _ = this.update(cx, |app, cx| {
+                if app.ms_gen != gen_id {
+                    return;
+                }
+                match flow {
+                    Ok(res) => {
+                        let now = util::now_ms();
+                        let mc_exp = now + (res.mc_expires_in - 10) * 1000;
+                        let ms_exp = now + (res.ms_expires_in - 10) * 1000;
+                        app.config.add_microsoft_auth_account(
+                            &res.profile_uuid,
+                            &res.mc_access_token,
+                            &res.profile_name,
+                            mc_exp,
+                            &res.ms_access_token,
+                            &res.ms_refresh_token,
+                            ms_exp,
+                        );
+                        app.save_config();
+                        app.ms_gen = app.ms_gen.wrapping_add(1);
+                        app.overlay = None;
+                        app.login_loading = false;
+                        if app.view == View::Settings {
+                            app.settings_tab = SettingsTab::Account;
+                            app.populate_java_details(cx);
+                        } else {
+                            app.enter_landing(cx);
+                        }
+                    }
+                    Err(e) => {
+                        app.ms_gen = app.ms_gen.wrapping_add(1);
+                        app.overlay = None;
+                        let ok = lang::js("landing.launch.okay", &[]);
+                        app.show_alert(e.title, e.desc, ok, OverlayCmd::Close, None);
+                    }
+                }
+                cx.notify();
+            });
+        })
+        .detach();
     }
 
     pub fn submit_ms_code(&mut self, cx: &mut Context<Self>) {
@@ -265,6 +332,7 @@ impl LauncherApp {
         .detach();
     }
     pub fn cancel_ms_login(&mut self, cx: &mut Context<Self>) {
+        self.ms_cancel.store(true, std::sync::atomic::Ordering::SeqCst);
         self.ms_gen = self.ms_gen.wrapping_add(1);
         self.overlay = None;
         cx.notify();
@@ -609,6 +677,10 @@ impl LauncherApp {
                         app.distro_api
                             .set_dirs(&paths::common_dir(&data_dir), &paths::instance_dir(&data_dir));
                         app.distro = Some(distro.clone());
+                        let removed = mods::prune_shadow_dropins(&distro, &paths::instance_dir(&data_dir));
+                        if removed > 0 {
+                            log::info!("Removed {} stale drop-in mod(s) now managed by the distribution.", removed);
+                        }
                         let selected_ok = app
                             .config
                             .selected_server

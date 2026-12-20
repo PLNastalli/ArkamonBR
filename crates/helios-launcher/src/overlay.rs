@@ -508,9 +508,7 @@ impl LauncherApp {
             Overlay::MsLogin { status, error, busy } => {
                 let this_cancel = this.clone();
                 let this_open = this.clone();
-                let this_continue = this.clone();
-                let this_focus = this.clone();
-                let authorize_url = helios_core::auth::ms_authorize_url(helios_core::auth::DEFAULT_AZURE_CLIENT_ID);
+                let _ = busy;
                 let mut col = div()
                     .flex()
                     .flex_col()
@@ -524,127 +522,86 @@ impl LauncherApp {
                             .text_size(px(20.))
                             .font_weight(gpui::FontWeight::BOLD)
                             .child(lang::js("index.microsoftLoginTitle", &[])),
-                    );
-                if busy {
-                    col = col
-                        .child(
-                            div().mt(px(18.)).child(
-                                svg()
-                                    .data(include_bytes!("../../../assets/svg/spinner_arc.svg").as_slice())
-                                    .size(px(26.))
-                                    .text_color(gpui::white())
-                                    .with_animation(
-                                        "ms-spin",
-                                        Animation::new(std::time::Duration::from_secs(1)).repeat(),
-                                        |svg, delta| {
-                                            svg.with_transformation(Transformation::rotate(
-                                                gpui::percentage(delta),
-                                            ))
-                                        },
-                                    ),
-                            ),
-                        )
-                        .child(div().mt(px(12.)).text_size(px(12.)).child(status.clone()));
-                } else {
-                    col = col
-                        .child(
-                            div()
-                                .mt(px(12.))
-                                .text_size(px(12.))
-                                .child(
-                                    "Sign in in your browser, then paste the address you were redirected to (or just the code value).",
+                    )
+                    .child(
+                        div().mt(px(18.)).child(
+                            svg()
+                                .data(include_bytes!("../../../assets/svg/spinner_arc.svg").as_slice())
+                                .size(px(26.))
+                                .text_color(gpui::white())
+                                .with_animation(
+                                    "ms-spin",
+                                    Animation::new(std::time::Duration::from_secs(1)).repeat(),
+                                    |svg, delta| {
+                                        svg.with_transformation(Transformation::rotate(
+                                            gpui::percentage(delta),
+                                        ))
+                                    },
                                 ),
-                        )
-                        .child(
-                            div()
-                                .mt(px(14.))
-                                .w(px(320.))
-                                .h(px(34.))
-                                .px(px(10.))
-                                .flex()
-                                .items_center()
-                                .bg(rgba(0x00000059))
-                                .border_1()
-                                .border_color(a(0x7e7e7e, 0.57))
-                                .rounded(px(3.))
-                                .on_mouse_down(MouseButton::Left, move |_, window, cx| {
-                                    this_focus.update(cx, |app, inner| {
-                                        let input = app.ms_code_input.clone();
-                                        input.update(inner, |inp, icx| inp.focus(window, icx));
-                                    });
-                                })
-                                .child(self.ms_code_input.clone()),
-                        );
-                    if let Some(err) = &error {
-                        col = col.child(
-                            div()
-                                .mt(px(8.))
-                                .w(px(320.))
-                                .text_size(px(11.))
-                                .text_color(c(0xff1b0c))
-                                .child(err.clone()),
-                        );
-                    }
+                        ),
+                    )
+                    .child(
+                        div()
+                            .mt(px(12.))
+                            .w(px(320.))
+                            .text_size(px(12.))
+                            .child(lang::js("msLogin.loopbackMessage", &[])),
+                    )
+                    .child(
+                        div()
+                            .mt(px(10.))
+                            .text_size(px(11.))
+                            .text_color(c(0x9a9a9a))
+                            .child(status.clone()),
+                    );
+                if let Some(err) = &error {
                     col = col.child(
                         div()
-                            .flex()
-                            .flex_row()
-                            .gap(px(18.))
-                            .mt(px(16.))
-                            .child(
-                                div()
-                                    .id("ms-open-browser")
-                                    .text_size(px(11.))
-                                    .font_weight(gpui::FontWeight::BOLD)
-                                    .text_color(rgba(0xcacacabf))
-                                    .cursor_pointer()
-                                    .hover(|s| s.text_color(rgba(0xffffffbf)))
-                                    .on_click(move |_, _, cx| {
-                                        let u = authorize_url.clone();
-                                        this_open.update(cx, |_app, _cx| {
-                                            crate::app::open_url(&u);
-                                        });
-                                    })
-                                    .child("Open Browser"),
-                            )
-                            .child(
-                                div()
-                                    .id("ms-continue")
-                                    .px(px(10.))
-                                    .py(px(2.))
-                                    .border_1()
-                                    .border_color(gpui::white())
-                                    .rounded(px(2.))
-                                    .font_family(crate::theme::FONT_MEDIUM)
-                                    .font_weight(gpui::FontWeight::BOLD)
-                                    .text_size(px(12.))
-                                    .cursor_pointer()
-                                    .hover(|s| s.opacity(0.85))
-                                    .on_click(move |_, _, cx| {
-                                        this_continue.update(cx, |app, cx| app.submit_ms_code(cx));
-                                    })
-                                    .child("Continue"),
-                            ),
+                            .mt(px(8.))
+                            .w(px(320.))
+                            .text_size(px(11.))
+                            .text_color(c(0xff1b0c))
+                            .child(err.clone()),
                     );
                 }
-                col = col.child(
-                    div()
-                        .id("ms-cancel")
-                        .mt(px(18.))
-                        .text_size(px(11.))
-                        .font_weight(gpui::FontWeight::BOLD)
-                        .text_color(rgba(0xcacacabf))
-                        .cursor_pointer()
-                        .hover(|s| s.text_color(rgba(0xffffffbf)))
-                        .on_click(move |_, window, cx| {
-                            this_cancel.update(cx, |app, cx| {
-                                app.handle_overlay_cmd(OverlayCmd::MsCancel, window, cx);
-                            });
-                        })
-                        .child(lang::ejs("loginOptions.cancelButton", &[])),
-                );
+                col = col
+                    .child(
+                        div()
+                            .id("ms-open-browser")
+                            .mt(px(14.))
+                            .text_size(px(11.))
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .text_color(rgba(0xcacacabf))
+                            .cursor_pointer()
+                            .hover(|s| s.text_color(rgba(0xffffffbf)))
+                            .on_click(move |_, _, cx| {
+                                this_open.update(cx, |app, _cx| {
+                                    if !app.ms_login_url.is_empty() {
+                                        crate::app::open_url(&app.ms_login_url);
+                                    }
+                                });
+                            })
+                            .child("Open Browser"),
+                    )
+                    .child(
+                        div()
+                            .id("ms-cancel")
+                            .mt(px(18.))
+                            .text_size(px(11.))
+                            .font_weight(gpui::FontWeight::BOLD)
+                            .text_color(rgba(0xcacacabf))
+                            .cursor_pointer()
+                            .hover(|s| s.text_color(rgba(0xffffffbf)))
+                            .on_click(move |_, window, cx| {
+                                this_cancel.update(cx, |app, cx| {
+                                    app.handle_overlay_cmd(OverlayCmd::MsCancel, window, cx);
+                                });
+                            })
+                            .child(lang::ejs("loginOptions.cancelButton", &[])),
+                    );
                 col.into_any_element()
-            }        };
+            }
+        };
 
 
         Some(

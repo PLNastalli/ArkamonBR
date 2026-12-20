@@ -41,7 +41,7 @@
 ## ✨ Features
 
 ### Authentication
-- **Microsoft (OAuth 2.0)** — full flow: browser authorize → paste redirect/code → Xbox Live → XSTS → Minecraft token → profile. Automatic MS/MC token refresh on startup and on demand.
+- **Microsoft (OAuth 2.0)** — automatic browser login: opens the default browser and receives the authorization code on a local loopback redirect (`http://127.0.0.1:<port>/`, no copy/paste) → Xbox Live → XSTS → Minecraft token → profile. Automatic MS/MC token refresh on startup and on demand.
 - **Offline** — local accounts with vanilla UUIDs (`OfflinePlayer:<name>`), no password; username validation (3–16 chars).
 - Multiple accounts, quick switch overlay, per-account logout and session validation on startup.
 - **Discord Rich Presence** — native IPC client (no SDK): shows the server, account, large/small artwork while the game is running and clears automatically when it exits.
@@ -70,7 +70,7 @@
 
 ### Distribution
 - Fully compatible with the Helios **`distribution.json`** format (servers, modules `Library`/`ForgeHosted`/`Forge`/`Fabric`/`Mods`/`VersionManifest`/`File`, `javaOptions`, `rss`, Discord).
-- **Bundled server — ArkamonBR (Minecraft 26.4.1)**: the executable ships its own `assets/distribution.json` (written to `%APPDATA%\ArkamonBR\distribution.json` at startup; no remote index is pulled). It launches vanilla 26.4.1 + **Fabric 0.20.1** (Java 25) with the 59 mods of the ArkamonBR 26.4.1 modpack installed as drop-in mods (Cobblemon, Voxy, CobbleUI, ArkamonPhone, MegaShowdown, ...).
+- **Bundled server — ArkamonBR (Minecraft 26.4.1)**: the executable ships its own `assets/distribution.json` (written to `%APPDATA%\ArkamonBR\distribution.json` at startup; no remote index is pulled). It launches vanilla 26.4.1 + **Fabric 0.20.1** (Java 25) with the 59 mods of the ArkamonBR 26.4.1 modpack as **FabricMod modules downloaded on demand** — **16 required** (server content/sync mods and their dependencies, locked in Settings → Mods) and **43 optional** with toggles — plus the 58 modpack config files (including the `fabric_loader_dependencies.json` override for Debugify). Mods and configs are served from this repository's GitHub releases (`mods-26.4.1`, `config-26.4.1`), so any fresh install downloads everything automatically.
 - **Single self-contained `.exe`**: fonts, images, icons and translations are embedded into the binary (~27 MB). No console window, no installer.
 
 ## 📥 Download
@@ -204,7 +204,7 @@ The launcher consumes a `distribution.json` in the Helios format. Minimal exampl
 }
 ```
 
-The release launcher ships a bundled `assets/distribution.json` containing the **ArkamonBR (Minecraft 26.4.1)** server: vanilla 26.4.1 + Fabric 0.20.1 (`net.fabricmc:fabric-loader:0.20.1` with the loader profile from `meta.fabricmc.net` as `VersionManifest` and the ASM / sponge-mixin / intermediary libraries) and the 59 mods of the modpack dropped into `instances/ArkamonBR-26.4.1/mods` (listed in Settings → Mods as drop-in mods). On startup `main.rs` syncs it to `%APPDATA%\ArkamonBR\distribution.json`; `DistributionApi` still accepts a remote URL (`REMOTE_DISTRO_URL` in `helios-core/src/distro.rs`) or a local `distribution_dev.json`.
+The release launcher ships a bundled `assets/distribution.json` containing the **ArkamonBR (Minecraft 26.4.1)** server: vanilla 26.4.1 + Fabric 0.20.1 (`net.fabricmc:fabric-loader:0.20.1` with the loader profile from `meta.fabricmc.net` as `VersionManifest` and the ASM / sponge-mixin / intermediary libraries), the 59 mods as top-level `FabricMod` modules (`required` for the 16 server-critical ones, optional toggles for the other 43, jars downloaded into `common/mods/fabric/...` and passed with `--fabric.addMods @forgeMods.list`) and 58 `File` modules for the modpack `config/` folder (downloaded into the instance directory). On startup `main.rs` syncs it to `%APPDATA%\ArkamonBR\distribution.json`; stale drop-in jars that duplicate a managed module are pruned automatically. `DistributionApi` still accepts a remote URL (`REMOTE_DISTRO_URL` in `helios-core/src/distro.rs`) or a local `distribution_dev.json`.
 
 Supported module types: `Library`, `ForgeHosted`, `Forge`, `Fabric`, `LiteLoader`, `ForgeMod`, `FabricMod`, `LiteMod`, `File`, `VersionManifest`.
 

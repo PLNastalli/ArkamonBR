@@ -464,3 +464,93 @@ pub fn add_shaderpacks(files: &[PathBuf], instance_dir: &Path) {
         }
     }
 }
+
+fn percent_decode_name(s: &str) -> String {
+    let bytes = s.as_bytes();
+    let mut out: Vec<u8> = Vec::with_capacity(bytes.len());
+    let mut i = 0;
+    while i < bytes.len() {
+        if bytes[i] == b'%' && i + 2 < bytes.len() {
+            let hi = (bytes[i + 1] as char).to_digit(16);
+            let lo = (bytes[i + 2] as char).to_digit(16);
+            if let (Some(h), Some(l)) = (hi, lo) {
+                out.push((h * 16 + l) as u8);
+                i += 3;
+                continue;
+            }
+        }
+        out.push(bytes[i]);
+        i += 1;
+    }
+    String::from_utf8_lossy(&out).into_owned()
+}
+
+/// Removes drop-in jars from each instance's `mods` folder when the same file
+/// is already managed by the distribution as a FabricMod/ForgeMod/LiteMod
+/// module. Prevents duplicate mods after migrating a server from drop-in jars
+/// to distribution-managed mods. Locked files (game running) are skipped.
+pub fn prune_shadow_dropins(distro: &HeliosDistribution, instance_dir: &Path) -> usize {
+    fn collect(mdls: &[HeliosModule], out: &mut Vec<String>) {
+        for m in mdls {
+            let t = m.raw.module_type.as_str();
+            if t == module_type::FABRIC_MOD || t == module_type::FORGE_MOD || t == module_type::LITE_MOD {
+                if let Some(last) = m.raw.artifact.url.rsplit('/').next() {
+                    let dec = percent_decode_name(last);
+                    if !dec.is_empty() {
+                        out.push(dec.to_ascii_lowercase());
+                    }
+                }
+            }
+            if !m.sub_modules.is_empty() {
+                collect(&m.sub_modules, out);
+            }
+        }
+    }
+    let mut removed = 0usize;
+    for serv in &distro.servers {
+        let mods_dir = instance_dir.join(&serv.raw.id).join("mods");
+        if !mods_dir.is_dir() {
+            continue;
+        }
+        let mut managed: Vec<String> = Vec::new();
+        collect(&serv.modules, &mut managed);
+        if managed.is_empty() {
+            continue;
+        }
+        if let Ok(rd) = std::fs::read_dir(&mods_dir) {
+            for e in rd.flatten() {
+                let name = e.file_name().to_string_lossy().to_string();
+                let lower = name.to_ascii_lowercase();
+                if managed.iter().any(|n| n == &lower) && std::fs::remove_file(e.path()).is_ok() {
+                    log::info!("Removed stale drop-in duplicate: {}", name);
+                    removed += 1;
+                }
+            }
+        }
+    }
+    removed
+}
+
+#[cfg(test)]
+mod prune_tests {
+    use super::*;
+
+    #[test]
+    fn prune_removes_only_managed_dropins() {
+        let base = std::env::temp_dir().join(format!("ark_prune_{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&base);
+        let common = base.join("common");
+        let inst = base.join("instances");
+        let mods_dir = inst.join("Srv").join("mods");
+        std::fs::create_dir_all(&mods_dir).unwrap();
+        std::fs::write(mods_dir.join("cool-mod-1.0.jar"), b"a").unwrap();
+        std::fs::write(mods_dir.join("user-extra.jar"), b"b").unwrap();
+        let raw: crate::distro::Distribution = serde_json::from_str(r#"{"version":"1","servers":[{"id":"Srv","name":"Srv","minecraftVersion":"26.4.1","modules":[{"id":"generated.fabricmod:cool-mod:1.0@jar","name":"Cool","type":"FabricMod","required":{"value":true,"def":true},"artifact":{"size":1,"MD5":"x","url":"https://example.com/mods/cool-mod-1.0.jar"}}]}]}"#).unwrap();
+        let distro = HeliosDistribution::new(raw, &common, &inst);
+        let removed = prune_shadow_dropins(&distro, &inst);
+        assert_eq!(removed, 1);
+        assert!(!mods_dir.join("cool-mod-1.0.jar").exists());
+        assert!(mods_dir.join("user-extra.jar").exists());
+        let _ = std::fs::remove_dir_all(&base);
+    }
+}

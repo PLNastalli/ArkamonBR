@@ -54,3 +54,10 @@ invalidUsername = "Use 3-16 characters: letters, numbers and underscore."
 welcomeHeader = "WELCOME TO ARKAMONBR"
 welcomeDescription = "ArkamonBR is a modded Minecraft community built around adventure, custom worlds and a launcher that gets you into the game in a few clicks. Explore our servers, manage your mods, shaders and Java settings in one place, and step straight into the realm. The world we are building is yours to explore — gather your friends, pick your modpack and let the journey begin."
 welcomeDescCTA = "You are just a few clicks away from ArkamonBR."
+
+[js.msLogin]
+loopbackMessage = "Sign in with your Microsoft account in the browser window that opened. This screen continues by itself when you finish."
+
+[js.auth.microsoft.error]
+loopbackTimeoutTitle = "Microsoft login timed out"
+loopbackTimeoutDesc = "The browser sign-in was not completed in time. Try again."

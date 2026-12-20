@@ -226,6 +226,8 @@ pub struct LauncherApp {
     pub login_loading: bool,
     pub login_cancel_target: Option<View>,
     pub ms_gen: u64,
+    pub ms_cancel: Arc<std::sync::atomic::AtomicBool>,
+    pub ms_login_url: String,
     pub last_title_click_ms: i64,
 
     pub settings: SettingsUi,
@@ -351,6 +353,8 @@ impl LauncherApp {
             login_loading: false,
             login_cancel_target: None,
             ms_gen: 0,
+            ms_cancel: Arc::new(std::sync::atomic::AtomicBool::new(false)),
+            ms_login_url: String::new(),
             last_title_click_ms: 0,
             settings: SettingsUi {
                 width_invalid: false,
@@ -490,6 +494,10 @@ impl LauncherApp {
         self.distro_api
             .set_dirs(&paths::common_dir(&data_dir), &paths::instance_dir(&data_dir));
         self.distro = Some(distro.clone());
+        let removed = mods::prune_shadow_dropins(&distro, &paths::instance_dir(&data_dir));
+        if removed > 0 {
+            log::info!("Removed {} stale drop-in mod(s) now managed by the distribution.", removed);
+        }
 
         let selected_ok = self
             .config
