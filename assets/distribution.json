@@ -172,7 +172,7 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:arkamonphone:2.2.0+26.4.1@jar",
+          "id": "generated.fabricmod:arkamonphone:2.2.1+26.4.1@jar",
           "name": "ArkamonBR Celular",
           "type": "FabricMod",
           "classpath": true,
@@ -181,9 +181,9 @@
             "def": true
           },
           "artifact": {
-            "size": 281891,
-            "MD5": "1939076bd0e962fc821d5b9d1ea2b856",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/rotasdarca-2.2.0%2B26.4.1.jar",
+            "size": 281890,
+            "MD5": "20f27274be9fae48ca418301ab1be723",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/rotasdarca-2.2.1%2B26.4.1.jar",
             "path": null
           },
           "subModules": []
