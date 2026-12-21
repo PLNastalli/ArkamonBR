@@ -553,7 +553,15 @@ fn clamp_max_ram(label: &str, total_gb: f64) -> String {
         return label.to_string();
     }
     let want = crate::config::ram_to_gb(label);
-    let cap = (total_gb * 0.6).floor().max(1.0);
+    let mut cap = (total_gb * 0.6).floor().max(1.0);
+    // Low-RAM laptops share RAM with the iGPU and the OS; committing 8-9 GB of heap on a
+    // 16 GB machine (or 4.8 GB on 8 GB) exhausts physical memory while the atlas reloads.
+    if total_gb <= 16.5 {
+        cap = cap.min(6.0);
+    }
+    if total_gb <= 8.5 {
+        cap = cap.min(4.0);
+    }
     if want > cap {
         log::warn!(
             "Requested max RAM {} exceeds safe limit for {:.0} GB of RAM; using {:.0}G.",
@@ -1196,7 +1204,10 @@ mod tests {
     fn clamp_uses_whole_gb() {
         // 12 GB machine reporting ~11.2 GB usable: 60% = 6.72 -> 6G (was "6.5G").
         assert_eq!(clamp_max_ram("8G", 11.2), "6G");
-        assert_eq!(clamp_max_ram("9G", 16.0), "9G");
+        assert_eq!(clamp_max_ram("9G", 16.0), "6G");
+        assert_eq!(clamp_max_ram("8G", 16.0), "6G");
+        assert_eq!(clamp_max_ram("6G", 16.0), "6G");
+        assert_eq!(clamp_max_ram("10G", 32.0), "10G");
         assert_eq!(clamp_max_ram("8G", 8.0), "4G");
         assert_eq!(clamp_max_ram("4G", 11.2), "4G");
         assert_eq!(clamp_max_ram("6G", 0.0), "6G");
