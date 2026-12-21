@@ -3,7 +3,7 @@ resolver = "2"
 members = ["crates/helios-core", "crates/helios-launcher"]
 
 [workspace.package]
-version = "2.2.6"
+version = "2.2.7"
 edition = "2024"
 license = "UNLICENSED"
 
