@@ -506,7 +506,10 @@ impl DistributionApi {
         if self.remote_url.is_empty() {
             return None;
         }
-        let res = util::http_quick().get(&self.remote_url).send();
+        let res = util::http_quick()
+            .get(&self.remote_url)
+            .header(reqwest::header::CACHE_CONTROL, "no-cache")
+            .send();
         let resp = match res {
             Ok(r) => r,
             Err(e) => {
