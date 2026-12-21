@@ -548,6 +548,33 @@ pub struct LaunchPlan {
 /// Caps -Xmx to a safe fraction of physical RAM so machines with less memory
 /// than the pack author's can still initialize the JVM. Whole GB only -
 /// HotSpot rejects fractional units ("-Xmx6.5G" -> "Invalid maximum heap size").
+
+/// Tuned G1 flags for Minecraft's allocation churn plus JDK 25 compact object headers
+/// (the distribution requires Java >=25). Cuts GC pause spikes and heap footprint
+/// without changing anything the game renders or does.
+fn jvm_perf_args() -> &'static [&'static str] {
+    &[
+        "-XX:+UseG1GC",
+        "-XX:+ParallelRefProcEnabled",
+        "-XX:MaxGCPauseMillis=100",
+        "-XX:+UnlockExperimentalVMOptions",
+        "-XX:+DisableExplicitGC",
+        "-XX:G1NewSizePercent=30",
+        "-XX:G1MaxNewSizePercent=40",
+        "-XX:G1HeapRegionSize=8M",
+        "-XX:G1ReservePercent=20",
+        "-XX:G1HeapWastePercent=5",
+        "-XX:G1MixedGCCountTarget=4",
+        "-XX:InitiatingHeapOccupancyPercent=15",
+        "-XX:G1MixedGCLiveThresholdPercent=90",
+        "-XX:G1RSetUpdatingPauseTimePercent=5",
+        "-XX:SurvivorRatio=32",
+        "-XX:+PerfDisableSharedMem",
+        "-XX:MaxTenuringThreshold=1",
+        "-XX:+UseCompactObjectHeaders",
+    ]
+}
+
 fn clamp_max_ram(label: &str, total_gb: f64) -> String {
     if total_gb <= 0.0 {
         return label.to_string();
@@ -667,6 +694,9 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
                     ));
                 }
             }
+        }
+        for f in jvm_perf_args() {
+            raw_args.push(Value::String((*f).to_string()));
         }
         raw_args.push(Value::String(format!("-Xmx{}", max_ram)));
         raw_args.push(Value::String(format!("-Xms{}", min_ram)));
@@ -844,6 +874,9 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         // 1.12 and below
         args.push("-cp".to_string());
         args.push(cp.join(sep));
+        for f in jvm_perf_args() {
+            args.push((*f).to_string());
+        }
         args.push(format!("-Xmx{}", max_ram));
         args.push(format!("-Xms{}", min_ram));
         for o in inp.jvm_options {
@@ -1153,6 +1186,14 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn jvm_perf_args_include_gc_and_compact_headers() {
+        let args = jvm_perf_args();
+        assert!(args.contains(&"-XX:+UseG1GC"));
+        assert!(args.contains(&"-XX:+UseCompactObjectHeaders"));
+        assert!(args.iter().all(|a| a.starts_with("-XX:")));
+    }
 
     #[test]
     fn options_graphics_backend_forced_opengl() {
