@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 65 mods (16 required + 49 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 66 mods (16 required + 50 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -215,8 +215,8 @@
             "def": true
           },
           "artifact": {
-            "size": 150147605,
-            "MD5": "5acd9fe044628e6d7b74d23dc358a767",
+            "size": 150148645,
+            "MD5": "ef3caf1cf3583aa76018172c442856a9",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/Cobblemon-fabric-1.8.2%2B26.4.1.jar",
             "path": null
           },
@@ -2067,6 +2067,23 @@
             "size": 1897375,
             "MD5": "8f767761bddfbfd13b1ffd9c9f05b602",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/skinlayers3d-fabric-1.12.0-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:arkamon_guzzlord:1.0.0@jar",
+          "name": "ArkamonBR - Guzzlord (modelo/textura)",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 159804,
+            "MD5": "4a3906b229d6c8884026e45199d53f4e",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cobblemon-guzzlord-1.0.0.jar",
             "path": null
           },
           "subModules": []
