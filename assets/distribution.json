@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 68 mods (16 required + 52 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 70 mods (16 required + 54 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -2118,6 +2118,40 @@
             "size": 1479621,
             "MD5": "430ed3704e56dceec3e6ba7b2efa64b6",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/xaeroworldmap-fabric-26.4-1.47.5.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:kiwi:26.4.2+fabric@jar",
+          "name": "Kiwi",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1620508,
+            "MD5": "925bd29e8a46789c33d174d1e7ab18c3",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/Kiwi-mc26.4-Fabric-26.4.2.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:xkdeco:2.0.4+fabric@jar",
+          "name": "XeKr's Decoration (XK's Decoration)",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 2240596,
+            "MD5": "8205f9aac8b6e705ef7e3725b3f05e78",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/xkdeco-fabric-2.0.4%2B26.4.1.jar",
             "path": null
           },
           "subModules": []
