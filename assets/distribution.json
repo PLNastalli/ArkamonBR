@@ -2189,6 +2189,20 @@
             "path": null
           },
           "subModules": []
+        },
+        {
+          "id": "decocraft-client.json",
+          "name": "decocraft-client.json",
+          "type": "File",
+          "classpath": false,
+          "required": null,
+          "artifact": {
+            "size": 1455,
+            "MD5": "2d7a99a2c1c337476fd9a213c0aea7bb",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/decocraft-client.json",
+            "path": "config/decocraft-client.json"
+          },
+          "subModules": []
         }
       ]
     }
