@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 59 mods (16 required + 43 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 66 mods (16 required + 50 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -1966,6 +1966,125 @@
             "MD5": "df36a9c5c341b2efb36fb3a60800d0cb",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/zoomify.json",
             "path": "config/zoomify.json"
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:punchy_moves:1.1+d@jar",
+          "name": "Punchy! Moves",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1884187,
+            "MD5": "f986e3686c9ceac66f9b02aec76734ac",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/punchy-moves-1.1d-fabric-26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:punchy:3.2d@jar",
+          "name": "Punchy!",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 4536086,
+            "MD5": "a8dfa2eb6c978fff1307a0806843c1b1",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/punchy-3.2d-fabric-26.4-26.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:notenoughanimations:1.12.8@jar",
+          "name": "Not Enough Animations",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1869542,
+            "MD5": "9d92a23dfbd7175385384def869ce0e2",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/notenoughanimations-fabric-1.12.8-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:firstperson:2.8.0@jar",
+          "name": "First-person Model",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1526703,
+            "MD5": "f05f38932d9a4507a9c0a2eeb38ff5d2",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/firstperson-fabric-2.8.0-mc26.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:betteranimationscollection:26.4.2@jar",
+          "name": "Better Animations Collection",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 166649,
+            "MD5": "30faa85ed586be5bb0d3742633849bea",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/betteranimationscollection-v26.4.2-mc26.4.x%2Bfabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:puzzleslib:26.4.6@jar",
+          "name": "Puzzles Lib",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1080764,
+            "MD5": "c216c558d3febe58c5001e216905d8e3",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/puzzleslib-v26.4.6-mc26.4.x%2Bfabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:skinlayers3d:1.12.0@jar",
+          "name": "3D Skin Layers",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1897375,
+            "MD5": "8f767761bddfbfd13b1ffd9c9f05b602",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/skinlayers3d-fabric-1.12.0-mc26.4.jar",
+            "path": null
           },
           "subModules": []
         }
