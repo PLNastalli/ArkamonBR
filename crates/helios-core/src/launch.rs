@@ -1086,11 +1086,11 @@ pub fn cleanup_plan_temp(plan: &LaunchPlan) {
     }
 }
 
-/// Keeps the instance on the automatic graphics backend preference ("default").
-/// Some options.txt files carry `preferredGraphicsBackend:"vulkan"`, which breaks
-/// PCs without Vulkan support; this pack also depends on OpenGL (Voxy only runs
-/// on OpenGL). Any explicit Vulkan preference is rewritten back to "default"
-/// (the game's automatic mode with OpenGL fallback) before the game starts.
+/// Forces the instance onto the OpenGL graphics backend preference ("opengl").
+/// The game's "default" preference tries Vulkan first, which crashes on some
+/// GPUs/drivers (e.g. Intel Iris Xe: VK_ERROR_DEVICE_LOST) and this pack also
+/// depends on OpenGL (Voxy only runs on OpenGL, Iris shaders are GL). Any other
+/// value ("default", "vulkan") is rewritten to "opengl" before the game starts.
 pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
     let Ok(text) = std::fs::read_to_string(options_path) else {
         return false;
@@ -1107,8 +1107,8 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
         };
         if line.trim_start().starts_with("preferredGraphicsBackend:") {
             let value = line.split_once(':').map(|(_, v)| v.trim()).unwrap_or("");
-            if value != "\"default\"" {
-                out.push_str("preferredGraphicsBackend:\"default\"");
+            if value != "\"opengl\"" {
+                out.push_str("preferredGraphicsBackend:\"opengl\"");
                 out.push_str(ending);
                 changed = true;
                 continue;
@@ -1118,7 +1118,7 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
     }
     if changed {
         let _ = std::fs::write(options_path, out);
-        log::info!("options.txt: graphics backend reset to automatic (default)");
+        log::info!("options.txt: graphics backend forced to OpenGL (opengl)");
     }
     changed
 }
@@ -1128,21 +1128,22 @@ mod tests {
     use super::*;
 
     #[test]
-    fn options_graphics_backend_reset_to_auto() {
+    fn options_graphics_backend_forced_opengl() {
         let base = std::env::temp_dir().join(format!("arkamon_test_opts_{}", crate::util::random_hex(8)));
         std::fs::create_dir_all(&base).unwrap();
         let p = base.join("options.txt");
-        std::fs::write(&p, "version:5141\r\npreferredGraphicsBackend:\"vulkan\"\r\nfov:0.0\r\n").unwrap();
+        // "default" tries Vulkan first in 26.4.1; rewrite to OpenGL.
+        std::fs::write(&p, "version:5141\r\npreferredGraphicsBackend:\"default\"\r\nfov:0.0\r\n").unwrap();
         assert!(normalize_graphics_backend_option(&p));
         let txt = std::fs::read_to_string(&p).unwrap();
-        assert!(txt.contains("preferredGraphicsBackend:\"default\"\r\n"));
+        assert!(txt.contains("preferredGraphicsBackend:\"opengl\"\r\n"));
         assert!(txt.contains("fov:0.0"));
         assert!(!normalize_graphics_backend_option(&p));
-        // Any non-default preference (e.g. opengl) is normalized to automatic.
-        std::fs::write(&p, "preferredGraphicsBackend:\"opengl\"\n").unwrap();
+        // Explicit Vulkan (and any other non-opengl value) is also rewritten.
+        std::fs::write(&p, "preferredGraphicsBackend:\"vulkan\"\n").unwrap();
         assert!(normalize_graphics_backend_option(&p));
-        assert_eq!(std::fs::read_to_string(&p).unwrap(), "preferredGraphicsBackend:\"default\"\n");
-        // Missing key / missing file are left alone (game default is automatic).
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "preferredGraphicsBackend:\"opengl\"\n");
+        // Missing key / missing file are left alone.
         std::fs::write(&p, "fov:0.0\n").unwrap();
         assert!(!normalize_graphics_backend_option(&p));
         assert!(!normalize_graphics_backend_option(&base.join("missing.txt")));

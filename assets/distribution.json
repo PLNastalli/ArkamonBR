@@ -2,7 +2,7 @@
   "version": "1.0.0",
   "rss": null,
   "discord": {
-    "clientId": "1086936373057040395",
+    "clientId": "1584587865336193107",
     "smallImageText": "ArkamonBR Launcher",
     "smallImageKey": ""
   },
@@ -2166,8 +2166,8 @@
             "def": true
           },
           "artifact": {
-            "size": 17930549,
-            "MD5": "4e2595166286e40813c3426c47194a79",
+            "size": 17883303,
+            "MD5": "32a501948174d2ca652d544abeff1d67",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/decocraft-4.0.6-26.4-fabric.jar",
             "path": null
           },
@@ -2197,8 +2197,8 @@
           "classpath": false,
           "required": null,
           "artifact": {
-            "size": 1455,
-            "MD5": "2d7a99a2c1c337476fd9a213c0aea7bb",
+            "size": 1454,
+            "MD5": "811ec9b5c0d0a8c63dced5149ff5cf46",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-26.4.1/decocraft-client.json",
             "path": "config/decocraft-client.json"
           },

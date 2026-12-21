@@ -210,7 +210,7 @@ mod tests {
     #[test]
     #[ignore]
     fn discord_live_handshake() {
-        let mut ipc = DiscordIpc::connect("1086936373057040395").expect("discord IPC pipe not available");
+        let mut ipc = DiscordIpc::connect("1584587865336193107").expect("discord IPC pipe not available");
         let ok = ipc.set_activity(json!({
             "details": "ArkamonBR launcher self-test",
             "state": "Testing Rich Presence"
