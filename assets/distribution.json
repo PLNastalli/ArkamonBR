@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 71 mods (17 required + 54 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 72 mods (17 required + 55 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -2169,6 +2169,23 @@
             "size": 17930549,
             "MD5": "4e2595166286e40813c3426c47194a79",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/decocraft-4.0.6-26.4-fabric.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:arkamon_skins:1.0.0+26.4.1@jar",
+          "name": "ArkamonBR • Skins (skins permanentes por Pokemon)",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 269138,
+            "MD5": "c3b31797cb9f872ec59d0baab2adecb0",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamonskins-fabric-1.0.0%2B26.4.1.jar",
             "path": null
           },
           "subModules": []
