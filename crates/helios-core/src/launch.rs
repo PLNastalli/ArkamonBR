@@ -1097,7 +1097,8 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
         return false;
     };
     let mut changed = false;
-    let mut out = String::with_capacity(text.len());
+    let mut has_backend = false;
+    let mut out = String::with_capacity(text.len() + 40);
     for piece in text.split_inclusive('\n') {
         let (line, ending) = if let Some(l) = piece.strip_suffix("\r\n") {
             (l, "\r\n")
@@ -1107,6 +1108,7 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
             (piece, "")
         };
         if line.trim_start().starts_with("preferredGraphicsBackend:") {
+            has_backend = true;
             let value = line.split_once(':').map(|(_, v)| v.trim()).unwrap_or("");
             if value != "\"opengl\"" {
                 out.push_str("preferredGraphicsBackend:\"opengl\"");
@@ -1125,6 +1127,13 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
             }
         }
         out.push_str(piece);
+    }
+    if !has_backend {
+        if !out.is_empty() && !out.ends_with('\n') {
+            out.push('\n');
+        }
+        out.push_str("preferredGraphicsBackend:\"opengl\"\n");
+        changed = true;
     }
     if changed {
         let _ = std::fs::write(options_path, out);
@@ -1153,9 +1162,15 @@ mod tests {
         std::fs::write(&p, "preferredGraphicsBackend:\"vulkan\"\n").unwrap();
         assert!(normalize_graphics_backend_option(&p));
         assert_eq!(std::fs::read_to_string(&p).unwrap(), "preferredGraphicsBackend:\"opengl\"\n");
-        // Missing key / missing file are left alone.
+        // Missing key gets an explicit opengl line appended.
         std::fs::write(&p, "fov:0.0\n").unwrap();
+        assert!(normalize_graphics_backend_option(&p));
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "fov:0.0\npreferredGraphicsBackend:\"opengl\"\n");
         assert!(!normalize_graphics_backend_option(&p));
+        std::fs::write(&p, "fov:0.0").unwrap();
+        assert!(normalize_graphics_backend_option(&p));
+        assert_eq!(std::fs::read_to_string(&p).unwrap(), "fov:0.0\npreferredGraphicsBackend:\"opengl\"\n");
+        // Missing file is left alone.
         assert!(!normalize_graphics_backend_option(&base.join("missing.txt")));
         let _ = std::fs::remove_dir_all(&base);
     }
@@ -1165,14 +1180,14 @@ mod tests {
         let base = std::env::temp_dir().join(format!("arkamon_test_opts_{}", crate::util::random_hex(8)));
         std::fs::create_dir_all(&base).unwrap();
         let p = base.join("options.txt");
-        std::fs::write(&p, "key_key.friends:key.keyboard.o\nkey_key.cobblemon.hideparty:key.keyboard.o\n").unwrap();
+        std::fs::write(&p, "preferredGraphicsBackend:\"opengl\"\nkey_key.friends:key.keyboard.o\nkey_key.cobblemon.hideparty:key.keyboard.o\n").unwrap();
         assert!(normalize_graphics_backend_option(&p));
         let txt = std::fs::read_to_string(&p).unwrap();
         assert!(txt.contains("key_key.cobblemon.hideparty:key.keyboard.f10\n"));
         assert!(txt.contains("key_key.friends:key.keyboard.o\n"));
         assert!(!normalize_graphics_backend_option(&p));
         // Any other custom binding is left alone.
-        std::fs::write(&p, "key_key.cobblemon.hideparty:key.keyboard.apostrophe\n").unwrap();
+        std::fs::write(&p, "preferredGraphicsBackend:\"opengl\"\nkey_key.cobblemon.hideparty:key.keyboard.apostrophe\n").unwrap();
         assert!(!normalize_graphics_backend_option(&p));
         let _ = std::fs::remove_dir_all(&base);
     }
