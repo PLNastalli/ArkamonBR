@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 66 mods (16 required + 50 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 68 mods (16 required + 52 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -2084,6 +2084,40 @@
             "size": 159804,
             "MD5": "4a3906b229d6c8884026e45199d53f4e",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/cobblemon-guzzlord-1.0.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:xaerominimap:26.6.4@jar",
+          "name": "Xaero's Minimap",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 2214130,
+            "MD5": "541445033c025336d41e179359211ab5",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/xaerominimap-fabric-26.4-26.6.4.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:xaeroworldmap:1.47.5@jar",
+          "name": "Xaero's World Map",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 1479621,
+            "MD5": "430ed3704e56dceec3e6ba7b2efa64b6",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/xaeroworldmap-fabric-26.4-1.47.5.jar",
             "path": null
           },
           "subModules": []
