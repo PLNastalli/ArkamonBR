@@ -2174,7 +2174,7 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:arkamon_skins:2.2.0+26.4.1@jar",
+          "id": "generated.fabricmod:arkamon_skins:2.2.1+26.4.1@jar",
           "name": "ArkamonBR • Skins (skins permanentes por Pokemon)",
           "type": "FabricMod",
           "classpath": true,
@@ -2183,9 +2183,9 @@
             "def": true
           },
           "artifact": {
-            "size": 2798958,
-            "MD5": "8db05e83f405f6dee1011f0201a71e9d",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamonskins-fabric-2.2.0%2B26.4.1.jar",
+            "size": 2800038,
+            "MD5": "937153ef7468fb07fa8e139b68e6eff2",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamonskins-fabric-2.2.1%2B26.4.1.jar",
             "path": null
           },
           "subModules": []
