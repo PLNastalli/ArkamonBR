@@ -1091,6 +1091,7 @@ pub fn cleanup_plan_temp(plan: &LaunchPlan) {
 /// GPUs/drivers (e.g. Intel Iris Xe: VK_ERROR_DEVICE_LOST) and this pack also
 /// depends on OpenGL (Voxy only runs on OpenGL, Iris shaders are GL). Any other
 /// value ("default", "vulkan") is rewritten to "opengl" before the game starts.
+/// Also moves Cobblemon's Hide Party Overlay key bind off O (vanilla friends screen).
 pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
     let Ok(text) = std::fs::read_to_string(options_path) else {
         return false;
@@ -1109,6 +1110,15 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
             let value = line.split_once(':').map(|(_, v)| v.trim()).unwrap_or("");
             if value != "\"opengl\"" {
                 out.push_str("preferredGraphicsBackend:\"opengl\"");
+                out.push_str(ending);
+                changed = true;
+                continue;
+            }
+        }
+        if line.trim_start().starts_with("key_key.cobblemon.hideparty:") {
+            let value = line.split_once(':').map(|(_, v)| v.trim()).unwrap_or("");
+            if value == "key.keyboard.o" {
+                out.push_str("key_key.cobblemon.hideparty:key.keyboard.f10");
                 out.push_str(ending);
                 changed = true;
                 continue;
@@ -1147,6 +1157,23 @@ mod tests {
         std::fs::write(&p, "fov:0.0\n").unwrap();
         assert!(!normalize_graphics_backend_option(&p));
         assert!(!normalize_graphics_backend_option(&base.join("missing.txt")));
+        let _ = std::fs::remove_dir_all(&base);
+    }
+
+    #[test]
+    fn options_cobblemon_hideparty_key_migrated() {
+        let base = std::env::temp_dir().join(format!("arkamon_test_opts_{}", crate::util::random_hex(8)));
+        std::fs::create_dir_all(&base).unwrap();
+        let p = base.join("options.txt");
+        std::fs::write(&p, "key_key.friends:key.keyboard.o\nkey_key.cobblemon.hideparty:key.keyboard.o\n").unwrap();
+        assert!(normalize_graphics_backend_option(&p));
+        let txt = std::fs::read_to_string(&p).unwrap();
+        assert!(txt.contains("key_key.cobblemon.hideparty:key.keyboard.f10\n"));
+        assert!(txt.contains("key_key.friends:key.keyboard.o\n"));
+        assert!(!normalize_graphics_backend_option(&p));
+        // Any other custom binding is left alone.
+        std::fs::write(&p, "key_key.cobblemon.hideparty:key.keyboard.apostrophe\n").unwrap();
+        assert!(!normalize_graphics_backend_option(&p));
         let _ = std::fs::remove_dir_all(&base);
     }
 

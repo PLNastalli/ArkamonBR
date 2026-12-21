@@ -216,7 +216,7 @@
           },
           "artifact": {
             "size": 150148766,
-            "MD5": "b997129ae1deb84492d68c2e9e30fd5b",
+            "MD5": "0af7ac8e95cb831487c4a6a47af6b041",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/Cobblemon-fabric-1.8.2%2B26.4.1.jar",
             "path": null
           },
@@ -2132,8 +2132,8 @@
             "def": true
           },
           "artifact": {
-            "size": 1620508,
-            "MD5": "925bd29e8a46789c33d174d1e7ab18c3",
+            "size": 1620514,
+            "MD5": "de9e9e27ef833b2aeac3af56ef050c97",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/Kiwi-mc26.4-Fabric-26.4.2.jar",
             "path": null
           },
