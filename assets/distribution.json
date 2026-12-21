@@ -155,7 +155,7 @@
           ]
         },
         {
-          "id": "generated.fabricmod:arkamon:1.0.1@jar",
+          "id": "generated.fabricmod:arkamon:1.1.1@jar",
           "name": "Arkamon • Telhados e fachadas",
           "type": "FabricMod",
           "classpath": true,
@@ -164,9 +164,9 @@
             "def": true
           },
           "artifact": {
-            "size": 57053,
-            "MD5": "05c2269f0398f81af728cb8c75b839ec",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamon-telhados-1.0.1.jar",
+            "size": 72210,
+            "MD5": "4972fdedff6790611c6c4851506cc59b",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/arkamon-telhados-1.1.1.jar",
             "path": null
           },
           "subModules": []
@@ -283,8 +283,8 @@
             "def": true
           },
           "artifact": {
-            "size": 61506470,
-            "MD5": "69341a1250d40dc7752c23a6e2c23014",
+            "size": 61499685,
+            "MD5": "b8882dec0bd3a34b714fe944c49a40ea",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/exlinesfurniture-fabric-1.0.8%2B26.4.1.jar",
             "path": null
           },
