@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-26.4.1",
       "name": "ArkamonBR (Minecraft 26.4.1)",
-      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 66 mods (16 required + 50 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
+      "description": "ArkamonBR 26.4.1 - Minecraft 26.4.1, Fabric 0.20.1, 65 mods (16 required + 49 optional: Cobblemon, Voxy, CobbleUI, ArkamonPhone...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -1999,23 +1999,6 @@
             "size": 4536086,
             "MD5": "a8dfa2eb6c978fff1307a0806843c1b1",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/punchy-3.2d-fabric-26.4-26.4.1.jar",
-            "path": null
-          },
-          "subModules": []
-        },
-        {
-          "id": "generated.fabricmod:notenoughanimations:1.12.8@jar",
-          "name": "Not Enough Animations",
-          "type": "FabricMod",
-          "classpath": true,
-          "required": {
-            "value": false,
-            "def": true
-          },
-          "artifact": {
-            "size": 1869542,
-            "MD5": "9d92a23dfbd7175385384def869ce0e2",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-26.4.1/notenoughanimations-fabric-1.12.8-mc26.4.jar",
             "path": null
           },
           "subModules": []
