@@ -1133,11 +1133,11 @@ pub fn cleanup_plan_temp(plan: &LaunchPlan) {
 /// depends on OpenGL (Voxy only runs on OpenGL, Iris shaders are GL). Any other
 /// value ("default", "vulkan") is rewritten to "opengl" before the game starts.
 /// Also moves Cobblemon's Hide Party Overlay key bind off O (vanilla friends screen).
-/// Maximum block-atlas mipmap level the launcher allows. With mip 4 the stitched block
-/// atlas is 8192x4096x4 (~170 MB of shared GPU/RAM); with mip 2 it drops to 4096x4096x2
-/// (~84 MB), which keeps integrated-GPU machines from hanging at the block atlas upload.
-/// Lower user values (0/1) are respected.
-const MAX_OPTIONS_MIPMAP_LEVEL: u32 = 2;
+/// Block-atlas mipmap level the launcher forces on every launch: 0 (no mipmaps).
+/// With mip 4 the stitched block atlas is 8192x4096x4 (~170 MB of shared GPU/RAM); with mip 0
+/// it stays at 4096x2048x0, which keeps integrated-GPU machines (e.g. Intel Iris Xe) from
+/// hanging or crashing during the block atlas upload/reload. Any other value is rewritten to 0.
+const MAX_OPTIONS_MIPMAP_LEVEL: u32 = 0;
 
 pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
     let Ok(text) = std::fs::read_to_string(options_path) else {
@@ -1146,9 +1146,9 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
         if options_path.parent().map(|p| p.is_dir()).unwrap_or(false) {
             let _ = std::fs::write(
                 options_path,
-                "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\n",
+                "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n",
             );
-            log::info!("options.txt: seeded opengl backend and mipmapLevels 2");
+            log::info!("options.txt: seeded opengl backend and mipmapLevels 0");
             return true;
         }
         return false;
@@ -1217,7 +1217,7 @@ pub fn normalize_graphics_backend_option(options_path: &Path) -> bool {
     if changed {
         let _ = std::fs::write(options_path, out);
         log::info!(
-            "options.txt: normalized (OpenGL backend, mipmapLevels <= {})",
+            "options.txt: normalized (OpenGL backend, mipmapLevels = {})",
             MAX_OPTIONS_MIPMAP_LEVEL
         );
     }
@@ -1253,28 +1253,28 @@ mod tests {
         assert!(normalize_graphics_backend_option(&p));
         assert_eq!(
             std::fs::read_to_string(&p).unwrap(),
-            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\n"
+            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n"
         );
         // Missing key gets an explicit opengl line appended.
         std::fs::write(&p, "fov:0.0\n").unwrap();
         assert!(normalize_graphics_backend_option(&p));
         assert_eq!(
             std::fs::read_to_string(&p).unwrap(),
-            "fov:0.0\npreferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\n"
+            "fov:0.0\npreferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n"
         );
         assert!(!normalize_graphics_backend_option(&p));
         std::fs::write(&p, "fov:0.0").unwrap();
         assert!(normalize_graphics_backend_option(&p));
         assert_eq!(
             std::fs::read_to_string(&p).unwrap(),
-            "fov:0.0\npreferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\n"
+            "fov:0.0\npreferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n"
         );
-        // Missing file is seeded so the first boot already gets opengl + mipmap 2.
+        // Missing file is seeded so the first boot already gets opengl + mipmap 0.
         let missing = base.join("missing.txt");
         assert!(normalize_graphics_backend_option(&missing));
         assert_eq!(
             std::fs::read_to_string(&missing).unwrap(),
-            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\n"
+            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n"
         );
         assert!(!normalize_graphics_backend_option(&missing));
         // A path whose parent directory does not exist is left alone.
@@ -1291,15 +1291,17 @@ mod tests {
         assert!(normalize_graphics_backend_option(&p));
         assert_eq!(
             std::fs::read_to_string(&p).unwrap(),
-            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\n"
+            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n"
         );
         assert!(!normalize_graphics_backend_option(&p));
+        // Mesmo valores baixos (1/2) sao forçados para 0.
         std::fs::write(&p, "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:1\n").unwrap();
-        assert!(!normalize_graphics_backend_option(&p));
+        assert!(normalize_graphics_backend_option(&p));
         assert_eq!(
             std::fs::read_to_string(&p).unwrap(),
-            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:1\n"
+            "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\n"
         );
+        assert!(!normalize_graphics_backend_option(&p));
         let _ = std::fs::remove_dir_all(&base);
     }
 
@@ -1315,7 +1317,7 @@ mod tests {
         assert!(txt.contains("key_key.friends:key.keyboard.o\n"));
         assert!(!normalize_graphics_backend_option(&p));
         // Any other custom binding is left alone.
-        std::fs::write(&p, "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:2\nkey_key.cobblemon.hideparty:key.keyboard.apostrophe\n").unwrap();
+        std::fs::write(&p, "preferredGraphicsBackend:\"opengl\"\nmipmapLevels:0\nkey_key.cobblemon.hideparty:key.keyboard.apostrophe\n").unwrap();
         assert!(!normalize_graphics_backend_option(&p));
         let _ = std::fs::remove_dir_all(&base);
     }
