@@ -16,7 +16,7 @@
       "address": "psychic-excellence.tun.ply.gg:25565",
       "minecraftVersion": "1.21.1",
       "javaOptions": {
-        "supported": ">=21.x",
+        "supported": "21.x",
         "suggestedMajor": 21,
         "ram": {
           "recommended": 4096,

@@ -659,3 +659,23 @@ pub fn extract_jdk(archive_path: &Path) -> Result<String> {
         Ok(exec.to_string_lossy().into_owned())
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn java_range_21_x_rejects_newer_jdks() {
+        // The 1.21.1 lobby pack (Cobblemon 1.8.4+1.21.1) requires exactly Java 21:
+        // serving a Java 25 runtime made Fabric Loader abort with
+        // "Mod 'Cobblemon' requires version 21 of java, but only 25 is present".
+        assert!(satisfies("21.0.13", "21.x"));
+        assert!(satisfies("21.0.0", "21.x"));
+        assert!(!satisfies("25.0.5", "21.x"));
+        assert!(!satisfies("17.0.9", "21.x"));
+        // Legacy ">=21.x" range accepted 25 (the trap); keep documenting it.
+        assert!(satisfies("25.0.5", ">=21.x"));
+        assert_eq!(normalize_range("21.x"), ">=21.0.0, <22.0.0");
+        assert_eq!(normalize_range(">=21.x"), ">=21.0.0");
+    }
+}
