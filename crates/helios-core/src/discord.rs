@@ -128,7 +128,7 @@ impl DiscordIpc {
     }
 }
 
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
 pub struct DiscordConfig {
     pub client_id: String,
     pub small_image_key: String,
@@ -137,6 +137,39 @@ pub struct DiscordConfig {
     pub large_image_text: String,
     pub state: String,
     pub initial_details: String,
+}
+
+/// Payload serialized into the `--discord-presence` helper process arguments.
+#[derive(Clone, Debug, serde::Serialize, serde::Deserialize)]
+pub struct PresenceDaemonPayload {
+    pub game_pid: u32,
+    pub config: DiscordConfig,
+}
+
+#[cfg(windows)]
+fn game_process_alive(pid: u32) -> bool {
+    use windows_sys::Win32::Foundation::CloseHandle;
+    use windows_sys::Win32::System::Threading::{
+        GetExitCodeProcess, OpenProcess, PROCESS_QUERY_LIMITED_INFORMATION,
+    };
+    if pid == 0 {
+        return false;
+    }
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, 0, pid);
+        if h.is_null() {
+            return false;
+        }
+        let mut code: u32 = 0;
+        let ok = GetExitCodeProcess(h, &mut code);
+        CloseHandle(h);
+        ok != 0 && code == 259
+    }
+}
+
+#[cfg(not(windows))]
+fn game_process_alive(_pid: u32) -> bool {
+    false
 }
 
 fn activity_payload(cfg: &DiscordConfig, details: &str) -> Value {
@@ -201,12 +234,119 @@ pub fn spawn_presence(cfg: DiscordConfig) -> Sender<String> {
     tx
 }
 
+/// Spawns a detached copy of this executable (`--discord-presence <json>`) that
+/// owns the Rich Presence while the game process is alive. Because it is a
+/// separate process, closing the launcher no longer clears the Discord status
+/// while Minecraft is still open; the helper clears the activity and exits as
+/// soon as the game process ends.
+pub fn spawn_presence_daemon(game_pid: u32, cfg: &DiscordConfig) -> bool {
+    if game_pid == 0 {
+        return false;
+    }
+    let Ok(exe) = std::env::current_exe() else {
+        return false;
+    };
+    let payload = match serde_json::to_string(&PresenceDaemonPayload {
+        game_pid,
+        config: cfg.clone(),
+    }) {
+        Ok(p) => p,
+        Err(e) => {
+            log::warn!("Failed to serialize Discord presence payload: {}", e);
+            return false;
+        }
+    };
+    let mut cmd = std::process::Command::new(exe);
+    cmd.arg("--discord-presence").arg(payload);
+    cmd.stdin(std::process::Stdio::null())
+        .stdout(std::process::Stdio::null())
+        .stderr(std::process::Stdio::null());
+    #[cfg(windows)]
+    {
+        use std::os::windows::process::CommandExt;
+        const DETACHED_PROCESS: u32 = 0x0000_0008;
+        const CREATE_NEW_PROCESS_GROUP: u32 = 0x0000_0200;
+        const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+        cmd.creation_flags(DETACHED_PROCESS | CREATE_NEW_PROCESS_GROUP | CREATE_NO_WINDOW);
+    }
+    match cmd.spawn() {
+        Ok(_child) => true,
+        Err(e) => {
+            log::warn!("Failed to start Discord presence helper: {}", e);
+            false
+        }
+    }
+}
+
+/// Entry point of the detached helper process (`ArkamonBR.exe --discord-presence <json>`).
+/// Connects to Discord (retrying while the game is open), keeps the activity
+/// refreshed every 30 s, reconnects if Discord restarts, and clears the
+/// presence when the game process exits.
+pub fn run_presence_daemon(payload: &str) {
+    let Ok(p) = serde_json::from_str::<PresenceDaemonPayload>(payload) else {
+        return;
+    };
+    let cfg = p.config;
+    let game_pid = p.game_pid;
+    let details = cfg.initial_details.clone();
+    let mut ipc: Option<DiscordIpc> = None;
+    loop {
+        if !game_process_alive(game_pid) {
+            break;
+        }
+        if let Some(conn) = ipc.as_mut() {
+            if !conn.set_activity(activity_payload(&cfg, &details)) {
+                // Discord closed/restarted: reconnect on the next tick.
+                ipc = None;
+            }
+        } else if let Some(mut conn) = DiscordIpc::connect(&cfg.client_id) {
+            if conn.set_activity(activity_payload(&cfg, &details)) {
+                ipc = Some(conn);
+            }
+        }
+        // Keepalive every 30 s, checking the game every 2 s.
+        for _ in 0..15 {
+            std::thread::sleep(Duration::from_secs(2));
+            if !game_process_alive(game_pid) {
+                if let Some(conn) = ipc.as_mut() {
+                    conn.clear_activity();
+                }
+                return;
+            }
+        }
+    }
+    if let Some(conn) = ipc.as_mut() {
+        conn.clear_activity();
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     /// Live handshake against a running local Discord client. Run manually with
     /// `cargo test -p helios-core discord_live_handshake -- --ignored --nocapture`.
+    #[test]
+    fn presence_daemon_payload_roundtrip() {
+        let cfg = DiscordConfig {
+            client_id: "1584587865336193107".into(),
+            small_image_key: String::new(),
+            small_image_text: "ArkamonBR Launcher".into(),
+            large_image_key: String::new(),
+            large_image_text: "ArkamonBR (Minecraft 1.21.1)".into(),
+            state: "PLGOAT".into(),
+            initial_details: "Playing ArkamonBR (Minecraft 1.21.1)".into(),
+        };
+        let payload = serde_json::to_string(&PresenceDaemonPayload { game_pid: 1234, config: cfg }).unwrap();
+        let back: PresenceDaemonPayload = serde_json::from_str(&payload).unwrap();
+        assert_eq!(back.game_pid, 1234);
+        assert_eq!(back.config.client_id, "1584587865336193107");
+        assert_eq!(back.config.initial_details, "Playing ArkamonBR (Minecraft 1.21.1)");
+        assert_eq!(back.config.state, "PLGOAT");
+        // Missing/unknown payloads are ignored by the helper, never panic.
+        assert!(serde_json::from_str::<PresenceDaemonPayload>("not-json").is_err());
+    }
+
     #[test]
     #[ignore]
     fn discord_live_handshake() {

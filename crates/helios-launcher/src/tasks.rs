@@ -900,9 +900,14 @@ impl LauncherApp {
                                 let pid = child.id();
                                 log::info!("Game process started (pid {})", pid);
                                 app.set_launch_detail(&lang::js("landing.dlAsync.doneEnjoyServer", &[]));
-                                // Native Discord Rich Presence: the sender stays alive
-                                // while the game runs; dropping it clears the activity.
-                                let presence_tx = presence_cfg.map(discord::spawn_presence);
+                                // Native Discord Rich Presence: a detached helper process
+                                // keeps the activity while the game runs, even after the
+                                // launcher is closed; it clears and exits with the game.
+                                if let Some(cfg) = &presence_cfg {
+                                    if discord::spawn_presence_daemon(pid, cfg) {
+                                        log::info!("Discord Rich Presence helper started (game pid {}).", pid);
+                                    }
+                                }
                                 // The pid file lets a reopened launcher restore the RUNNING
                                 // state and refuse to launch a second game instance.
                                 let pid_file = plan.cwd.join("arkamonbr-game.pid");
@@ -911,14 +916,14 @@ impl LauncherApp {
                                 let alive_w = alive.clone();
                                 let (exit_tx, exit_rx) = std::sync::mpsc::channel::<()>();
                                 // Watch the game on a plain thread so exit detection works
-                                // for detached processes too, cleaning temp natives, the pid
-                                // file and Rich Presence as soon as the game closes.
+                                // for detached processes too, cleaning temp natives and the
+                                // pid file as soon as the game closes (the presence helper
+                                // watches the game pid itself).
                                 let plan_for_watch = plan.clone();
                                 let pid_file_w = pid_file.clone();
                                 std::thread::spawn(move || {
                                     let _ = child.wait();
                                     alive_w.store(false, std::sync::atomic::Ordering::SeqCst);
-                                    drop(presence_tx);
                                     let _ = std::fs::remove_file(&pid_file_w);
                                     launch::cleanup_plan_temp(&plan_for_watch);
                                     let _ = exit_tx.send(());

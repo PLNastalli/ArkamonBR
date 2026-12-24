@@ -33,6 +33,16 @@ use crate::assets::Assets;
 use crate::input::{Backspace, Copy, Cut, Delete, End, Home, Left, Paste, Right, SelectAll, SelectLeft, SelectRight};
 
 fn main() {
+    // Detached Discord Rich Presence helper: keeps the activity alive while the
+    // game runs even after the launcher window is closed. Must run before the
+    // single-instance mutex and before any GPUI/window initialization.
+    let args: Vec<String> = std::env::args().collect();
+    if let Some(i) = args.iter().position(|a| a == "--discord-presence") {
+        if let Some(payload) = args.get(i + 1) {
+            helios_core::discord::run_presence_daemon(payload);
+        }
+        return;
+    }
     logger::init();
     log::info!(
         "Starting ArkamonBR Launcher {} (Rust / GPUI native)",
