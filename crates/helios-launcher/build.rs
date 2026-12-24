@@ -19,6 +19,11 @@ fn main() {
     let assets_root = manifest.join("..").join("..").join("assets");
     println!("cargo:rerun-if-changed={}", assets_root.display());
 
+    // Keep legacy wallpapers on disk without shipping them in the executable.
+    let background = "images/backgrounds/arca.jpg";
+    assert!(assets_root.join(background).is_file(), "Missing {background}");
+    println!("cargo:rustc-env=LAUNCHER_BACKGROUND=assets/{background}");
+
     let mut files = Vec::new();
     collect(&assets_root, &mut files);
     files.sort();
@@ -31,6 +36,9 @@ fn main() {
             .unwrap_or(f)
             .to_string_lossy()
             .replace('\\', "/");
+        if rel.starts_with("images/backgrounds/") && rel != background {
+            continue;
+        }
         let abs = f.to_string_lossy().replace('\\', "/");
         writeln!(code, "    (\"assets/{}\", include_bytes!(\"{}\")),", rel, abs).unwrap();
     }

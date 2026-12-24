@@ -201,7 +201,6 @@ pub struct LauncherApp {
     pub view_seq: u64,
     pub fatal: bool,
     pub frame_bar_bg: bool,
-    pub bkid: usize,
 
     pub server_players: Option<(u32, u32)>,
     pub mojang_statuses: Vec<MojangStatus>,
@@ -254,7 +253,6 @@ impl LauncherApp {
         config: Config,
         first_launch: bool,
         distro_api: Arc<DistributionApi>,
-        bkid: usize,
         cx: &mut Context<Self>,
     ) -> Self {
         let username_input = cx.new(|cx| {
@@ -332,7 +330,6 @@ impl LauncherApp {
             view_seq: 0,
             fatal: false,
             frame_bar_bg: false,
-            bkid,
             server_players: None,
             mojang_statuses: mojang::default_statuses(),
             mojang_overall: "grey".into(),

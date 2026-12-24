@@ -112,15 +112,6 @@ fn main() {
             &paths::instance_dir(&data_dir),
             REMOTE_DISTRO_URL,
         ));
-        let bkid = {
-            let n = assets::embedded_background_count().max(1);
-            let seed = std::time::SystemTime::now()
-                .duration_since(std::time::UNIX_EPOCH)
-                .map(|d| d.subsec_nanos() as usize)
-                .unwrap_or(0);
-            (seed ^ (std::process::id() as usize)) % n
-        };
-
         let bounds = Bounds::centered(None, size(px(980.), px(552.)), cx);
         cx.open_window(
             WindowOptions {
@@ -143,7 +134,6 @@ fn main() {
                         config.clone(),
                         first_launch,
                         distro_api.clone(),
-                        bkid,
                         cx,
                     );
                     app.start_init(cx);

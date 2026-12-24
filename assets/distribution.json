@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-1.21.1",
       "name": "ArkamonBR (Minecraft 1.21.1)",
-      "description": "ArkamonBR Lobby - Minecraft 1.21.1, Fabric 0.20.1, 69 mods (45 essenciais + 24 extras: Cobblemon, Mega Showdown, Decocraft, XKDeco, Custom Name, YACC...)",
+      "description": "ArkamonBR Lobby - Minecraft 1.21.1, Fabric 0.20.1, 69 mods (44 essenciais + 25 extras: Cobblemon, Mega Showdown, Decocraft, XKDeco, Custom Name, Voxy, YACC...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -869,23 +869,6 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:voxy:0.2.14-alpha-sodium0.8.15-arkamon@jar",
-          "name": "Voxy",
-          "type": "FabricMod",
-          "classpath": true,
-          "required": {
-            "value": true,
-            "def": true
-          },
-          "artifact": {
-            "size": 12599260,
-            "MD5": "e218b2520db6be66b20a0ecee2a8321f",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/voxy-0.2.14-alpha-sodium0.8.15-arkamon.jar",
-            "path": null
-          },
-          "subModules": []
-        },
-        {
           "id": "generated.fabricmod:xkdeco:1.1.11+fabric@jar",
           "name": "XeKr's Decoration",
           "type": "FabricMod",
@@ -1255,6 +1238,23 @@
             "size": 79452,
             "MD5": "f6afa7bac94101addeb4b2ee34eb828f",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/visuality-0.7.7%2B1.21.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:voxy:0.2.14-alpha-sodium0.8.15-arkamon@jar",
+          "name": "Voxy",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": false,
+            "def": true
+          },
+          "artifact": {
+            "size": 12599260,
+            "MD5": "e218b2520db6be66b20a0ecee2a8321f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/voxy-0.2.14-alpha-sodium0.8.15-arkamon.jar",
             "path": null
           },
           "subModules": []

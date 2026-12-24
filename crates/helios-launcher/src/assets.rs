@@ -7,13 +7,6 @@ mod embedded {
     include!(concat!(env!("OUT_DIR"), "/embedded_assets.rs"));
 }
 
-pub fn embedded_background_count() -> usize {
-    embedded::EMBEDDED_ASSETS
-        .iter()
-        .filter(|(k, _)| k.starts_with("assets/images/backgrounds/"))
-        .count()
-}
-
 fn normalize(path: &str) -> String {
     let p = path.replace('\\', "/");
     let p = p.trim_start_matches("./").trim_start_matches('/');

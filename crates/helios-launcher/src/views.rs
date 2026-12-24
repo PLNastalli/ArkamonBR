@@ -2093,7 +2093,7 @@ impl Render for LauncherApp {
                     .bottom_0()
                     .overflow_hidden()
                     .child(
-                        img(format!("assets/images/backgrounds/{}.jpg", self.bkid))
+                        img(env!("LAUNCHER_BACKGROUND"))
                             .size_full()
                             .object_fit(ObjectFit::Cover),
                     ),
@@ -2113,8 +2113,7 @@ impl Render for LauncherApp {
             .relative()
             .flex_1()
             .w_full()
-            .overflow_hidden()
-            .child(view_el);
+            .overflow_hidden();
         if self.main_visible {
             content = content.child(
                 div()
@@ -2125,12 +2124,12 @@ impl Render for LauncherApp {
                     .size_full()
                     .bg(linear_gradient(
                         0.0,
-                        linear_color_stop(rgba(0x000000bf), 0.0),
-                        linear_color_stop(rgba(0x00000000), 1.0),
+                        linear_color_stop(rgba(0x000000a8), 0.0),
+                        linear_color_stop(rgba(0x00000020), 1.0),
                     )),
             );
         }
-        root = root.child(content);
+        root = root.child(content.child(view_el));
 
         if self.loading_visible {
             root = root.child(
