@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-1.21.1",
       "name": "ArkamonBR (Minecraft 1.21.1)",
-      "description": "ArkamonBR Lobby - Minecraft 1.21.1, Fabric 0.20.1, 68 mods (44 essenciais + 24 extras: Cobblemon, Mega Showdown, Decocraft, XKDeco, YACC...)",
+      "description": "ArkamonBR Lobby - Minecraft 1.21.1, Fabric 0.20.1, 69 mods (45 essenciais + 24 extras: Cobblemon, Mega Showdown, Decocraft, XKDeco, Custom Name, YACC...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -337,6 +337,23 @@
             "size": 477771,
             "MD5": "300d60afe47c6e63d25bf2fc1a2ef045",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/Cobbreeding-fabric-2.4.1.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:eclipsescustomname:0.3.3-1.21.1@jar",
+          "name": "Custom Name",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 53160,
+            "MD5": "b24c334cb5db2fff564050e5826455ca",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/customname-0.3.3-1.21.1.jar",
             "path": null
           },
           "subModules": []
