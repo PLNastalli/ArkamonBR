@@ -10,7 +10,7 @@
     {
       "id": "ArkamonBR-1.21.1",
       "name": "ArkamonBR (Minecraft 1.21.1)",
-      "description": "ArkamonBR Lobby - Minecraft 1.21.1, Fabric 0.20.1, 69 mods (44 essenciais + 25 extras: Cobblemon, Mega Showdown, Decocraft, XKDeco, Custom Name, Voxy, YACC...)",
+      "description": "ArkamonBR Lobby - Minecraft 1.21.1, Fabric 0.20.1, 69 mods (46 essenciais + 23 extras: Cobblemon, Mega Showdown, Decocraft, XKDeco, Custom Name, Voxy, YACC...)",
       "icon": "assets/images/ArkamonLogo.png",
       "version": "1.0.0",
       "address": "psychic-excellence.tun.ply.gg:25565",
@@ -1209,23 +1209,6 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:terrain-diffusion-mc:2.2.0-windows+1.21.1@jar",
-          "name": "terrain-diffusion-mc",
-          "type": "FabricMod",
-          "classpath": true,
-          "required": {
-            "value": false,
-            "def": true
-          },
-          "artifact": {
-            "size": 6952289,
-            "MD5": "187ce904879291ec2bbcab707e77264c",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/terrain-diffusion-mc-2.2.0-windows%2B1.21.1.jar",
-            "path": null
-          },
-          "subModules": []
-        },
-        {
           "id": "generated.fabricmod:visuality:0.7.7+1.21@jar",
           "name": "Visuality",
           "type": "FabricMod",
@@ -1316,13 +1299,30 @@
           "type": "FabricMod",
           "classpath": true,
           "required": {
-            "value": false,
+            "value": true,
             "def": true
           },
           "artifact": {
             "size": 2234556,
             "MD5": "19b4a2fa10cf4153c51ff0e1e2c6efe7",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/xaerominimap-fabric-1.21.1-26.6.0.jar",
+            "path": null
+          },
+          "subModules": []
+        },
+        {
+          "id": "generated.fabricmod:xaeroworldmap:1.47.0@jar",
+          "name": "Xaero's World Map",
+          "type": "FabricMod",
+          "classpath": true,
+          "required": {
+            "value": true,
+            "def": true
+          },
+          "artifact": {
+            "size": 1456162,
+            "MD5": "eeee9b64152f38396ff52b6dbcc0f38f",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/xaeroworldmap-fabric-1.21.1-1.47.0.jar",
             "path": null
           },
           "subModules": []
@@ -2500,20 +2500,6 @@
             "MD5": "036eba1f2b8a69789dba9afb77403804",
             "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-1.21.1/spa_packs.json",
             "path": "config/spa_packs.json"
-          },
-          "subModules": []
-        },
-        {
-          "id": "terrain-diffusion-mc.properties",
-          "name": "terrain-diffusion-mc.properties",
-          "type": "File",
-          "classpath": false,
-          "required": null,
-          "artifact": {
-            "size": 1250,
-            "MD5": "0bd2829dc6e313dc7cb330d9ffc65629",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-1.21.1/terrain-diffusion-mc.properties",
-            "path": "config/terrain-diffusion-mc.properties"
           },
           "subModules": []
         },

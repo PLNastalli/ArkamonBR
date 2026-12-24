@@ -863,18 +863,12 @@ impl LauncherApp {
         self.settings.update = UpdateStatus::Checking;
         let this = cx.entity();
         cx.spawn(async move |_weak, cx| {
+            // Releases come from the public Atom feed + /releases/latest redirect
+            // instead of the rate-limited GitHub API, so the check never fails
+            // with HTTP 403 while auto-update keeps working.
             let res = cx
                 .background_executor()
-                .spawn(async move {
-                    let resp = util::http_quick()
-                        .get("https://api.github.com/repos/PLNastalli/ArkamonBR/releases?per_page=20")
-                        .send()
-                        .map_err(|e| e.to_string())?;
-                    if !resp.status().is_success() {
-                        return Err(format!("HTTP {}", resp.status()));
-                    }
-                    resp.json::<Vec<GithubRelease>>().map_err(|e| e.to_string())
-                })
+                .spawn(async move { crate::updater::fetch_releases() })
                 .await;
             let _ = this.update(cx, |app, cx| {
                 match res {
