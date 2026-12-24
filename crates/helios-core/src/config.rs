@@ -109,6 +109,16 @@ pub struct ModConfiguration {
     pub mods: IndexMap<String, Value>,
 }
 
+/// Graphics preset selected in the launcher. Leve launches only the required
+/// (essential) mods; Completo launches every mod in the distribution.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq, Eq, Default)]
+#[serde(rename_all = "lowercase")]
+pub enum GraphicsMode {
+    Leve,
+    #[default]
+    Completo,
+}
+
 #[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Config {
     pub settings: Settings,
@@ -120,6 +130,8 @@ pub struct Config {
     pub selected_server: Option<String>,
     #[serde(rename = "selectedAccount", default)]
     pub selected_account: Option<String>,
+    #[serde(rename = "graphicsMode", default)]
+    pub graphics_mode: GraphicsMode,
     #[serde(rename = "authenticationDatabase", default)]
     pub authentication_database: IndexMap<String, AuthAccount>,
     #[serde(rename = "modConfigurations", default)]
@@ -152,6 +164,7 @@ impl Default for Config {
             client_token: None,
             selected_server: None,
             selected_account: None,
+            graphics_mode: GraphicsMode::Completo,
             authentication_database: IndexMap::new(),
             mod_configurations: Vec::new(),
             java_config: IndexMap::new(),

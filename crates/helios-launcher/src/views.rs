@@ -6,7 +6,7 @@ use gpui::{
     ObjectFit, Render, SharedString, Transformation, Window, div, img,
     linear_color_stop, linear_gradient, percentage, prelude::*, px, relative, rgba, svg,
 };
-use helios_core::config::ram_to_gb;
+use helios_core::config::{GraphicsMode, ram_to_gb};
 use helios_core::lang;
 
 use crate::app::{AccountAfterSelect, LauncherApp, LaunchState, NewsState, Overlay, OverlayCmd, SettingsTab, UpdateStatus, View};
@@ -999,6 +999,135 @@ impl LauncherApp {
     // Landing
     // -----------------------------------------------------------------
 
+    /// "Graphics" HUD card: LIGHT / COMPLETE segmented control styled like
+    /// the rest of the launcher (translucent black surface, white selection,
+    /// gray secondary text). Light loads only the required (essential) mods;
+    /// Complete loads every mod in the distribution.
+    fn render_graphics_mode_panel(&self, cx: &mut Context<Self>) -> AnyElement {
+        let mode = self.config.graphics_mode;
+        let leve_selected = mode == GraphicsMode::Leve;
+        let completo_selected = mode == GraphicsMode::Completo;
+        let this_leve = cx.entity();
+        let this_completo = cx.entity();
+        let unselected_text = c(0x9a9a9a);
+
+        let leve_btn = div()
+            .id("gfx-leve")
+            .flex()
+            .items_center()
+            .justify_center()
+            .h(px(30.))
+            .w(px(130.))
+            .rounded(px(3.))
+            .cursor_pointer()
+            .when(leve_selected, |d| d.bg(gpui::white()).text_color(gpui::black()))
+            .when(!leve_selected, |d| {
+                d.text_color(unselected_text)
+                    .hover(|s| s.bg(wa(0.08)).text_color(c(0xd3d3d3)))
+            })
+            .on_click(move |_, _, cx| {
+                this_leve.update(cx, |app, cx| {
+                    app.set_graphics_mode(GraphicsMode::Leve, cx);
+                });
+            })
+            .child(
+                svg()
+                    .data(include_bytes!("../../../assets/svg/leaf.svg").as_slice())
+                    .size(px(14.))
+                    .text_color(if leve_selected { gpui::black() } else { unselected_text }),
+            )
+            .child(
+                div()
+                    .ml(px(6.))
+                    .text_size(px(11.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(lang::ejs("landing.graphicsLeve", &[])),
+            );
+
+        let completo_btn = div()
+            .id("gfx-completo")
+            .flex()
+            .items_center()
+            .justify_center()
+            .h(px(30.))
+            .w(px(130.))
+            .rounded(px(3.))
+            .cursor_pointer()
+            .when(completo_selected, |d| d.bg(gpui::white()).text_color(gpui::black()))
+            .when(!completo_selected, |d| {
+                d.text_color(unselected_text)
+                    .hover(|s| s.bg(wa(0.08)).text_color(c(0xd3d3d3)))
+            })
+            .on_click(move |_, _, cx| {
+                this_completo.update(cx, |app, cx| {
+                    app.set_graphics_mode(GraphicsMode::Completo, cx);
+                });
+            })
+            .child(
+                svg()
+                    .data(include_bytes!("../../../assets/svg/sparkles.svg").as_slice())
+                    .size(px(14.))
+                    .text_color(if completo_selected { gpui::black() } else { unselected_text }),
+            )
+            .child(
+                div()
+                    .ml(px(6.))
+                    .text_size(px(11.))
+                    .font_weight(FontWeight::BOLD)
+                    .child(lang::ejs("landing.graphicsCompleto", &[])),
+            );
+
+        let desc = if leve_selected {
+            lang::ejs("landing.graphicsLeveDesc", &[])
+        } else {
+            lang::ejs("landing.graphicsCompletoDesc", &[])
+        };
+
+        div()
+            .id("gfx-panel")
+            .w(px(292.))
+            .px(px(12.))
+            .py(px(10.))
+            .rounded(px(4.))
+            .bg(rgba(0x000000a8))
+            .border_1()
+            .border_color(wa(0.12))
+            .shadow_lg()
+            .flex()
+            .flex_col()
+            .child(
+                div()
+                    .px(px(2.))
+                    .text_size(px(9.))
+                    .font_weight(FontWeight::BOLD)
+                    .text_color(wa(0.85))
+                    .child(lang::ejs("landing.graphicsTitle", &[])),
+            )
+            .child(
+                div()
+                    .mt(px(7.))
+                    .p(px(2.))
+                    .rounded(px(4.))
+                    .bg(rgba(0x00000073))
+                    .border_1()
+                    .border_color(wa(0.14))
+                    .flex()
+                    .items_center()
+                    .child(leve_btn)
+                    .child(div().w(px(2.)))
+                    .child(completo_btn),
+            )
+            .child(
+                div()
+                    .mt(px(8.))
+                    .px(px(2.))
+                    .text_size(px(11.))
+                    .text_color(c(0x9a9a9a))
+                    .child(desc),
+            )
+            .into_any_element()
+    }
+
     fn render_landing(&mut self, _window: &mut Window, cx: &mut Context<Self>) -> AnyElement {
         let this = cx.entity();
         let server = self.current_server();
@@ -1607,7 +1736,18 @@ impl LauncherApp {
                         .w_full()
                         .flex()
                         .child(left)
-                        .child(div().w(relative(0.70)).h_full())
+                        .child(
+                            div()
+                                .w(relative(0.70))
+                                .h_full()
+                                .flex()
+                                .flex_col()
+                                .justify_end()
+                                .items_start()
+                                .pl(px(6.))
+                                .pb(px(10.))
+                                .child(self.render_graphics_mode_panel(cx)),
+                        )
                         .child(right),
                 )
                 .child(

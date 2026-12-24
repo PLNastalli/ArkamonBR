@@ -7,7 +7,7 @@ use gpui::{
     App, AppContext, Context, Entity, IntoElement, Subscription, Window, div, img,
     linear_color_stop, linear_gradient, prelude::*, px, relative,
 };
-use helios_core::config::{Config, gb_to_ram_label, ram_to_gb};
+use helios_core::config::{Config, GraphicsMode, gb_to_ram_label, ram_to_gb};
 use helios_core::distro::{DistributionApi, HeliosDistribution, HeliosServer};
 use helios_core::java;
 use helios_core::lang;
@@ -399,6 +399,20 @@ impl LauncherApp {
         if let Err(e) = self.config.save(&self.launcher_dir) {
             log::error!("Failed to save config: {}", e);
         }
+    }
+
+    /// Switches between the Leve (essential mods only) and Completo (all mods)
+    /// graphics presets. Applies to the next launch; the Mods tab list is
+    /// refreshed so optional toggles reflect the active preset.
+    pub fn set_graphics_mode(&mut self, mode: GraphicsMode, cx: &mut Context<Self>) {
+        if self.config.graphics_mode == mode {
+            return;
+        }
+        self.config.graphics_mode = mode;
+        self.save_config();
+        log::info!("Graphics mode changed to {:?}", mode);
+        self.refresh_mods_tab(cx);
+        cx.notify();
     }
 
     /// Switches the active view and restarts the entrance fade animation.
@@ -937,7 +951,12 @@ impl LauncherApp {
                 serde_json::Value::Object(c.mods.iter().map(|(k, v)| (k.clone(), v.clone())).collect())
             })
             .unwrap_or(serde_json::Value::Null);
-        let (req, opt) = mods::parse_mods_for_ui(&modules, &conf_val);
+        let (mut req, mut opt) = mods::parse_mods_for_ui(&modules, &conf_val);
+        if self.config.graphics_mode == GraphicsMode::Leve {
+            // Leve mode only loads required modules: show optional ones as off.
+            mods::mark_all_disabled(&mut req);
+            mods::mark_all_disabled(&mut opt);
+        }
         let dropin = mods::scan_dropin_mods(&inst_dir.join("mods"), &version);
         let shaders = mods::scan_shaderpacks(&inst_dir);
         let shader_selected = mods::get_enabled_shaderpack(&inst_dir);

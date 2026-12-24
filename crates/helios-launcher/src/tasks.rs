@@ -5,7 +5,7 @@ use std::time::Duration;
 
 use gpui::{AppContext, Context};
 use helios_core::auth::{self, AuthEntry, DevicePoll};
-use helios_core::config::{JavaConfig, gb_to_ram_label};
+use helios_core::config::{GraphicsMode, JavaConfig, gb_to_ram_label};
 use helios_core::discord::{self, DiscordConfig};
 use helios_core::distro::{HeliosDistribution, HeliosServer};
 use helios_core::download::{download_assets, download_file, Asset};
@@ -742,11 +742,12 @@ impl LauncherApp {
         let common = self.config.common_directory();
         let instance = self.config.instance_directory();
         let sid = server.raw.id.clone();
+        let leve = self.config.graphics_mode == GraphicsMode::Leve;
         spawn_progress(
             cx,
             move |cb| -> Result<Vec<Asset>, String> {
                 let progress_cb = |p: u32| cb(p);
-                launch::validate_game_files(&common, &instance, &distro, &sid, &progress_cb)
+                launch::validate_game_files(&common, &instance, &distro, &sid, leve, &progress_cb)
                     .map_err(|e| e.to_string())
             },
             |app, p| app.set_launch_percent(p),
@@ -861,6 +862,7 @@ impl LauncherApp {
                         account: &acc,
                         game: &config_snapshot.settings.game,
                         mod_cfg: &mod_cfg,
+                        graphics_mode: config_snapshot.graphics_mode,
                         java_exec: &java_exec,
                         min_ram: &jc.min_ram,
                         max_ram: &jc.max_ram,

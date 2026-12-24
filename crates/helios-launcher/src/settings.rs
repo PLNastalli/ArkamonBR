@@ -800,6 +800,9 @@ impl LauncherApp {
                                 let path = path.clone();
                                 let sid = server_id_owned.clone();
                                 this_toggle.update(cx, |app, cx| {
+                                    if app.config.graphics_mode == helios_core::config::GraphicsMode::Leve {
+                                        return;
+                                    }
                                     let new_val = app
                                         .config
                                         .get_mod_configuration(&sid)
@@ -907,6 +910,9 @@ impl LauncherApp {
                                     let sid = sid.clone();
                                     let currently = enabled;
                                     this_toggle.update(cx, |app, cx| {
+                                        if app.config.graphics_mode == helios_core::config::GraphicsMode::Leve {
+                                            return;
+                                        }
                                         mods::set_mod_enabled_in_config(&mut app.config, &sid, &path, !currently);
                                         app.save_config();
                                         app.refresh_mods_tab(cx);

@@ -202,6 +202,18 @@ pub fn parse_mods_for_ui(modules: &[HeliosModule], serv_conf: &Value) -> (Vec<Mo
     parse_level(modules, serv_conf)
 }
 
+/// Marks every optional entry (and nested children) as disabled: the Mods tab
+/// uses this while the launcher is in Leve graphics mode, where only required
+/// modules are loaded.
+pub fn mark_all_disabled(entries: &mut [ModUiEntry]) {
+    for e in entries {
+        if !e.required {
+            e.enabled = false;
+        }
+        mark_all_disabled(&mut e.children);
+    }
+}
+
 fn set_enabled_in_value(entry: &mut Value, path: &[String], enabled: bool) {
     if path.is_empty() {
         return;

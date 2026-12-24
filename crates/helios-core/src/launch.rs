@@ -7,7 +7,7 @@ use indexmap::IndexMap;
 use regex::Regex;
 use serde_json::Value;
 
-use crate::config::{AuthAccount, GameSettings, ModConfiguration};
+use crate::config::{AuthAccount, GameSettings, GraphicsMode, ModConfiguration};
 use crate::distro::{HeliosDistribution, HeliosModule, HeliosServer, module_type};
 use crate::download::Asset;
 use crate::mojang::{self, VersionJson};
@@ -23,8 +23,13 @@ fn natives_re() -> &'static Regex {
     RE.get_or_init(|| Regex::new(r".+:natives-([^-]+)(?:-(.+))?").unwrap())
 }
 
-fn validate_module_assets(modules: &[HeliosModule], acc: &mut Vec<Asset>) {
+fn validate_module_assets(modules: &[HeliosModule], acc: &mut Vec<Asset>, leve: bool) {
     for m in modules {
+        // Leve graphics mode only ships the essential mods: optional modules are
+        // neither verified nor downloaded until the user switches to Completo.
+        if leve && !m.required.value && module_type::is_mod(m.raw.module_type.as_str()) {
+            continue;
+        }
         let hash = m.raw.artifact.md5.clone().filter(|h| !h.is_empty());
         if !util::validate_local_file(&m.path, HashAlgo::MD5, hash.as_deref()) {
             acc.push(Asset {
@@ -37,7 +42,7 @@ fn validate_module_assets(modules: &[HeliosModule], acc: &mut Vec<Asset>) {
             });
         }
         if !m.sub_modules.is_empty() {
-            validate_module_assets(&m.sub_modules, acc);
+            validate_module_assets(&m.sub_modules, acc, leve);
         }
     }
 }
@@ -48,6 +53,7 @@ pub fn validate_game_files(
     instance_dir: &Path,
     distro: &HeliosDistribution,
     server_id: &str,
+    leve: bool,
     on_progress: &(dyn Fn(u32) + Sync),
 ) -> Result<Vec<Asset>> {
     let server = distro
@@ -60,7 +66,7 @@ pub fn validate_game_files(
     let mojang_assets = mojang::validate_mojang(common_dir, &server.raw.minecraft_version, &stage_cb)?;
     assets.extend(mojang_assets);
     let mut distro_assets = Vec::new();
-    validate_module_assets(&server.modules, &mut distro_assets);
+    validate_module_assets(&server.modules, &mut distro_assets, leve);
     assets.extend(distro_assets);
     on_progress(100);
     let _ = instance_dir;
@@ -152,12 +158,18 @@ pub fn is_mod_enabled(mod_cfg: Option<&Value>, required: &crate::distro::ReqValu
 fn resolve_mod_configuration(
     mod_cfg: &IndexMap<String, Value>,
     modules: &[HeliosModule],
+    leve: bool,
 ) -> (Vec<HeliosModule>, Vec<HeliosModule>) {
     let mut f_mods = Vec::new();
     let mut l_mods = Vec::new();
     for mdl in modules {
         let t = mdl.raw.module_type.as_str();
         if !module_type::is_mod(t) {
+            continue;
+        }
+        // Leve graphics mode ignores every optional mod, whatever the per-mod
+        // toggles say: only the required (essential) mods are launched.
+        if leve && !mdl.required.value {
             continue;
         }
         let key = mdl.versionless_maven_identifier();
@@ -172,7 +184,7 @@ fn resolve_mod_configuration(
                     .and_then(|m| m.as_object())
                     .map(|o| o.iter().map(|(k, v)| (k.clone(), v.clone())).collect::<IndexMap<_, _>>())
                     .unwrap_or(empty);
-                let (cf, cl) = resolve_mod_configuration(&child_cfg, &mdl.sub_modules);
+                let (cf, cl) = resolve_mod_configuration(&child_cfg, &mdl.sub_modules, leve);
                 f_mods.extend(cf);
                 l_mods.extend(cl);
                 if t == module_type::LITE_LOADER {
@@ -526,6 +538,7 @@ pub struct LaunchInputs<'a> {
     pub account: &'a AuthAccount,
     pub game: &'a GameSettings,
     pub mod_cfg: &'a ModConfiguration,
+    pub graphics_mode: GraphicsMode,
     pub java_exec: &'a str,
     pub min_ram: &'a str,
     pub max_ram: &'a str,
@@ -552,27 +565,52 @@ pub struct LaunchPlan {
 /// Tuned G1 flags for Minecraft's allocation churn plus JDK 25 compact object headers
 /// (the distribution requires Java >=25). Cuts GC pause spikes and heap footprint
 /// without changing anything the game renders or does.
-fn jvm_perf_args() -> &'static [&'static str] {
-    &[
-        "-XX:+UseG1GC",
-        "-XX:+ParallelRefProcEnabled",
-        "-XX:MaxGCPauseMillis=100",
-        "-XX:+UnlockExperimentalVMOptions",
-        "-XX:+DisableExplicitGC",
-        "-XX:G1NewSizePercent=30",
-        "-XX:G1MaxNewSizePercent=40",
-        "-XX:G1HeapRegionSize=8M",
-        "-XX:G1ReservePercent=20",
-        "-XX:G1HeapWastePercent=5",
-        "-XX:G1MixedGCCountTarget=4",
-        "-XX:InitiatingHeapOccupancyPercent=15",
-        "-XX:G1MixedGCLiveThresholdPercent=90",
-        "-XX:G1RSetUpdatingPauseTimePercent=5",
-        "-XX:SurvivorRatio=32",
-        "-XX:+PerfDisableSharedMem",
-        "-XX:MaxTenuringThreshold=1",
-        "-XX:+UseCompactObjectHeaders",
-    ]
+fn jvm_perf_args(compact_headers: bool) -> &'static [&'static str] {
+    // `-XX:+UseCompactObjectHeaders` only exists on JDK 25+ (the 26.4.1 server
+    // requires Java 25). Older JVMs (Java 21 for the 1.21.1 server) refuse to
+    // start with an unknown -XX flag, so it is only added when supported.
+    if compact_headers {
+        &[
+            "-XX:+UseG1GC",
+            "-XX:+ParallelRefProcEnabled",
+            "-XX:MaxGCPauseMillis=100",
+            "-XX:+UnlockExperimentalVMOptions",
+            "-XX:+DisableExplicitGC",
+            "-XX:G1NewSizePercent=30",
+            "-XX:G1MaxNewSizePercent=40",
+            "-XX:G1HeapRegionSize=8M",
+            "-XX:G1ReservePercent=20",
+            "-XX:G1HeapWastePercent=5",
+            "-XX:G1MixedGCCountTarget=4",
+            "-XX:InitiatingHeapOccupancyPercent=15",
+            "-XX:G1MixedGCLiveThresholdPercent=90",
+            "-XX:G1RSetUpdatingPauseTimePercent=5",
+            "-XX:SurvivorRatio=32",
+            "-XX:+PerfDisableSharedMem",
+            "-XX:MaxTenuringThreshold=1",
+            "-XX:+UseCompactObjectHeaders",
+        ]
+    } else {
+        &[
+            "-XX:+UseG1GC",
+            "-XX:+ParallelRefProcEnabled",
+            "-XX:MaxGCPauseMillis=100",
+            "-XX:+UnlockExperimentalVMOptions",
+            "-XX:+DisableExplicitGC",
+            "-XX:G1NewSizePercent=30",
+            "-XX:G1MaxNewSizePercent=40",
+            "-XX:G1HeapRegionSize=8M",
+            "-XX:G1ReservePercent=20",
+            "-XX:G1HeapWastePercent=5",
+            "-XX:G1MixedGCCountTarget=4",
+            "-XX:InitiatingHeapOccupancyPercent=15",
+            "-XX:G1MixedGCLiveThresholdPercent=90",
+            "-XX:G1RSetUpdatingPauseTimePercent=5",
+            "-XX:SurvivorRatio=32",
+            "-XX:+PerfDisableSharedMem",
+            "-XX:MaxTenuringThreshold=1",
+        ]
+    }
 }
 
 fn clamp_max_ram(label: &str, total_gb: f64) -> String {
@@ -613,7 +651,13 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
     }
     let game_dir = inp.instance_dir.join(server_id);
     std::fs::create_dir_all(&game_dir)?;
-    normalize_graphics_backend_option(&game_dir.join("options.txt"));
+    // RenderPearl (26.4.1) only: force OpenGL + block-atlas mipmapping off for
+    // integrated GPUs. 1.21.1 has no `preferredGraphicsBackend` option and must
+    // keep its normal mipmaps, so this normalization is version-gated.
+    let modern_renderpearl = mc_version_at_least("26.4", &inp.server.raw.minecraft_version);
+    if modern_renderpearl {
+        normalize_graphics_backend_option(&game_dir.join("options.txt"));
+    }
     let temp_native = std::env::temp_dir()
         .join(crate::paths::temp_native_folder())
         .join(util::random_hex(16));
@@ -634,7 +678,8 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         .modules
         .iter()
         .any(|m| m.raw.module_type == module_type::FABRIC);
-    let (f_mods, l_mods) = resolve_mod_configuration(&inp.mod_cfg.mods, &inp.server.modules);
+    let leve_mode = inp.graphics_mode == GraphicsMode::Leve;
+    let (f_mods, l_mods) = resolve_mod_configuration(&inp.mod_cfg.mods, &inp.server.modules, leve_mode);
 
     // LiteLoader (top level only)
     let mut using_litelloader = false;
@@ -695,7 +740,7 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
                 }
             }
         }
-        for f in jvm_perf_args() {
+        for f in jvm_perf_args(modern_renderpearl) {
             raw_args.push(Value::String((*f).to_string()));
         }
         raw_args.push(Value::String(format!("-Xmx{}", max_ram)));
@@ -874,7 +919,7 @@ pub fn build_launch_plan(inp: &LaunchInputs<'_>) -> Result<LaunchPlan> {
         // 1.12 and below
         args.push("-cp".to_string());
         args.push(cp.join(sep));
-        for f in jvm_perf_args() {
+        for f in jvm_perf_args(modern_renderpearl) {
             args.push((*f).to_string());
         }
         args.push(format!("-Xmx{}", max_ram));
@@ -1230,10 +1275,15 @@ mod tests {
 
     #[test]
     fn jvm_perf_args_include_gc_and_compact_headers() {
-        let args = jvm_perf_args();
+        let args = jvm_perf_args(true);
         assert!(args.contains(&"-XX:+UseG1GC"));
         assert!(args.contains(&"-XX:+UseCompactObjectHeaders"));
         assert!(args.iter().all(|a| a.starts_with("-XX:")));
+        // Java 21 (1.21.1 server) rejects unknown -XX flags: no compact headers.
+        let legacy = jvm_perf_args(false);
+        assert!(legacy.contains(&"-XX:+UseG1GC"));
+        assert!(!legacy.contains(&"-XX:+UseCompactObjectHeaders"));
+        assert!(legacy.iter().all(|a| a.starts_with("-XX:")));
     }
 
     #[test]
@@ -1333,5 +1383,42 @@ mod tests {
         assert_eq!(clamp_max_ram("8G", 8.0), "4G");
         assert_eq!(clamp_max_ram("4G", 11.2), "4G");
         assert_eq!(clamp_max_ram("6G", 0.0), "6G");
+    }
+
+    #[test]
+    fn graphics_mode_leve_only_uses_required_mods() {
+        let raw_json = r#"{
+          "version": "1.0.0",
+          "servers": [{
+            "id": "Test-1.21.1",
+            "name": "Test",
+            "address": "127.0.0.1:25565",
+            "minecraftVersion": "1.21.1",
+            "mainServer": true,
+            "modules": [
+              {"id": "generated.fabricmod:reqmod:1.0@jar", "name": "Req", "type": "FabricMod", "classpath": true, "required": {"value": true, "def": true}, "artifact": {"size": 1, "MD5": "d41d8cd98f00b204e9800998ecf8427e", "url": "https://example.invalid/req.jar", "path": null}, "subModules": []},
+              {"id": "generated.fabricmod:optmod:2.0@jar", "name": "Opt", "type": "FabricMod", "classpath": true, "required": {"value": false, "def": true}, "artifact": {"size": 1, "MD5": "d41d8cd98f00b204e9800998ecf8427e", "url": "https://example.invalid/opt.jar", "path": null}, "subModules": []}
+            ]
+          }]
+        }"#;
+        let raw: crate::distro::Distribution = serde_json::from_str(raw_json).unwrap();
+        let distro = HeliosDistribution::new(raw, Path::new("C:/ark_none_common"), Path::new("C:/ark_none_inst"));
+        let server = &distro.servers[0];
+        let cfg = IndexMap::new();
+        let (completo, _) = resolve_mod_configuration(&cfg, &server.modules, false);
+        assert_eq!(completo.len(), 2);
+        let (leve, _) = resolve_mod_configuration(&cfg, &server.modules, true);
+        assert_eq!(leve.len(), 1);
+        assert_eq!(leve[0].raw.id, "generated.fabricmod:reqmod:1.0@jar");
+        let mut leve_assets = Vec::new();
+        validate_module_assets(&server.modules, &mut leve_assets, true);
+        assert!(leve_assets.iter().any(|a| a.id == "generated.fabricmod:reqmod:1.0@jar"));
+        assert!(leve_assets.iter().all(|a| a.id != "generated.fabricmod:optmod:2.0@jar"));
+        let mut all_assets = Vec::new();
+        validate_module_assets(&server.modules, &mut all_assets, false);
+        assert!(all_assets.iter().any(|a| a.id == "generated.fabricmod:optmod:2.0@jar"));
+        // The 1.21.1 server runs on Java 21: no JDK 25-only perf flags.
+        assert!(!mc_version_at_least("26.4", &server.raw.minecraft_version));
+        assert!(mc_version_at_least("26.4", "26.4.1"));
     }
 }
