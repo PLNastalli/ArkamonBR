@@ -189,7 +189,7 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:arkamonaddons:2.2.0+1.21.1@jar",
+          "id": "generated.fabricmod:arkamonaddons:2.4.2+1.21.1@jar",
           "name": "ArkamonBR Addons",
           "type": "FabricMod",
           "classpath": true,
@@ -198,9 +198,9 @@
             "def": true
           },
           "artifact": {
-            "size": 6151851,
-            "MD5": "1904518bf9eb12cd3c6ebf43ed92a8fe",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/arkamon-addons-2.2.0%2B1.21.1.jar",
+            "size": 10670220,
+            "MD5": "19a998af1deacacdb5534c8be1ca3f79",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/arkamon-addons-2.4.2%2B1.21.1.jar",
             "path": null
           },
           "subModules": []
@@ -2132,9 +2132,9 @@
           "classpath": false,
           "required": null,
           "artifact": {
-            "size": 4087,
-            "MD5": "259d280fb63195be3a723ef3754dacf2",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-1.21.1/modernfix-mixins.properties",
+            "size": 4121,
+            "MD5": "bccdc50032fae2a13f70d634b6a376ae",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/config-1.21.1/modernfix-mixins-2.properties",
             "path": "config/modernfix-mixins.properties"
           },
           "subModules": []
