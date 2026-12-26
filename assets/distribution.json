@@ -189,7 +189,7 @@
           "subModules": []
         },
         {
-          "id": "generated.fabricmod:arkamonaddons:3.0.0+1.21.1@jar",
+          "id": "generated.fabricmod:arkamonaddons:3.1.1+1.21.1@jar",
           "name": "ArkamonBR Addons",
           "type": "FabricMod",
           "classpath": true,
@@ -198,9 +198,9 @@
             "def": true
           },
           "artifact": {
-            "size": 413849,
-            "MD5": "7c64eb2f87e54e712fd56f9ce809cd76",
-            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/arkamon-addons-3.0.0%2B1.21.1.jar",
+            "size": 514886,
+            "MD5": "cded95fdd386badb0069fa025bd36ac1",
+            "url": "https://github.com/PLNastalli/ArkamonBR/releases/download/mods-1.21.1/arkamon-addons-3.1.1%2B1.21.1.jar",
             "path": null
           },
           "subModules": []
