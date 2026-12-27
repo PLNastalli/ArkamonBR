@@ -1,8 +1,7 @@
 use gpui::{Div, FontWeight, Hsla, div, prelude::*, px, rgba, rgb, white};
 
-pub const FONT_BOOK: &str = "Avenir";
-pub const FONT_MEDIUM: &str = "Avenir";
-pub const FONT_RINGBEARER: &str = "Ringbearer";
+pub const FONT_BOOK: &str = "Nunito Sans";
+pub const FONT_MEDIUM: &str = "Nunito Sans";
 
 pub fn c(hex: u32) -> Hsla {
     rgb(hex).into()

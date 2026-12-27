@@ -60,20 +60,17 @@ fn main() {
         .with_http_client(net::GpuiHttpClient::new())
         .run(|cx: &mut App| {
         let fonts: Vec<Cow<'static, [u8]>> = vec![
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Avenir-Book.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Avenir-Medium.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Avenir-Heavy.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Avenir-Black.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Avenir-Roman.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Avenir-Light.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Ringbearer.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-Regular.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-Bold.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-Italic.ttf").as_slice()),
+            Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-BoldItalic.ttf").as_slice()),
         ];
         if let Err(e) = cx.text_system().add_fonts(fonts.into()) {
             log::error!("Failed to load application fonts: {:#}", e);
         }
         for f in cx.text_system().all_font_names() {
             let l = f.to_lowercase();
-            if l.contains("avenir") || l.contains("ringbearer") {
+            if l.contains("nunito sans") {
                 log::info!("available font family: {}", f);
             }
         }
