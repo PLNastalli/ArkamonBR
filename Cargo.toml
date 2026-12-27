@@ -5,7 +5,7 @@ members = ["crates/helios-core", "crates/helios-launcher"]
 [workspace.package]
 version = "2.2.29"
 edition = "2024"
-license = "UNLICENSED"
+license = "MIT"
 
 [workspace.dependencies]
 anyhow = "1"
