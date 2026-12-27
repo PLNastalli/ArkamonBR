@@ -64,14 +64,13 @@ fn main() {
             Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-Bold.ttf").as_slice()),
             Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-Italic.ttf").as_slice()),
             Cow::Borrowed(include_bytes!("../../../assets/fonts/NunitoSans-BoldItalic.ttf").as_slice()),
-            Cow::Borrowed(include_bytes!("../../../assets/fonts/Ringbearer.ttf").as_slice()),
         ];
         if let Err(e) = cx.text_system().add_fonts(fonts.into()) {
             log::error!("Failed to load application fonts: {:#}", e);
         }
         for f in cx.text_system().all_font_names() {
             let l = f.to_lowercase();
-            if l.contains("nunito sans") || l.contains("ringbearer") {
+            if l.contains("nunito sans") {
                 log::info!("available font family: {}", f);
             }
         }
