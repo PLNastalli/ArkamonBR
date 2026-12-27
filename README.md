@@ -232,14 +232,11 @@ Supported module types: `Library`, `ForgeHosted`, `Forge`, `Fabric`, `LiteLoader
 
 ## 🤝 Contributing
 
-1. Open an issue describing the bug/feature.
-2. Fork → branch (`feat/my-feature`) → clear commits.
-3. `cargo test -p helios-core` and `cargo build -p helios-launcher --release` must pass.
-4. Pull request with before/after screenshots or descriptions.
+Bug reports, ideas and pull requests are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, checks and the pull request process.
 
 ## 🙏 Credits & License
 
-- Source code under the **MIT** license — see [LICENSE](LICENSE).
+- Source code under the **MIT** license — see [LICENSE](LICENSE). Third-party notices are in [NOTICE](NOTICE).
 - Based on **[Helios Launcher](https://github.com/dscalzi/HeliosLauncher)** by Daniel Scalzi; the distribution format, localization strings and original art assets belong to their respective authors.
 - UI built with **[GPUI](https://gpui.rs)** (Zed Industries).
 
